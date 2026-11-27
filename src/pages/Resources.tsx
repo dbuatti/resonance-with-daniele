@@ -117,8 +117,8 @@ const Resources: React.FC = () => {
     const folders = allFolders?.filter(f => f.parent_folder_id === currentFolderId) || [];
     return [...folders].sort((a, b) => {
       // Try to sort by event date if available, otherwise by created_at descending (newest first)
-      const dateA = (a as any).event_date || a.created_at;
-      const dateB = (b as any).event_date || b.created_at;
+      const dateA = (a as { event_date?: string }).event_date || a.created_at;
+      const dateB = (b as { event_date?: string }).event_date || b.created_at;
       return new Date(dateB).getTime() - new Date(dateA).getTime();
     });
   }, [allFolders, currentFolderId, debouncedSearchTerm]);

@@ -13,6 +13,7 @@ import MarketingChecklist from "@/components/admin/MarketingChecklist";
 import OutreachTracker from "@/components/admin/OutreachTracker";
 import FacebookGroupTracker from "@/components/admin/FacebookGroupTracker";
 import EventOrderList from "@/components/admin/EventOrderList";
+import EventCopyTools from "@/components/admin/EventCopyTools";
 import ExpenseLogger from "@/components/admin/ExpenseLogger";
 import TicketSalesLogger from "@/components/admin/TicketSalesLogger";
 import FlashSaleManager from "@/components/admin/FlashSaleManager";
@@ -307,6 +308,7 @@ const AdminEventWorkbench: React.FC = () => {
             </Card>
           </div>
           <BreakEvenIndicator financials={stats} />
+          <EventCopyTools eventId={selectedEvent.id} eventTitle={selectedEvent.title} eventDate={eventDateFormatted} humanitixLink={selectedEvent.humanitix_link} postText={postText} />
           <Section
             title="Links & Tools"
             description="Your booking page and go-to tools — always one click away."

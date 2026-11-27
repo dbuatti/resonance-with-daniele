@@ -21,6 +21,7 @@ const Events = lazy(() => import("./pages/Events"));
 const Login = lazy(() => import("./pages/Login"));
 const AdminZone = lazy(() => import("./pages/AdminZone"));
 const AdminEventWorkbench = lazy(() => import("./pages/AdminEventWorkbench"));
+const AdminEventDetail = lazy(() => import("./pages/AdminEventDetail"));
 const AdminPeopleHub = lazy(() => import("./pages/AdminPeopleHub"));
 const AdminInbox = lazy(() => import("./pages/AdminInbox"));
 const AdminRepertoireZone = lazy(() => import("./pages/AdminRepertoireZone"));
@@ -114,7 +115,7 @@ const App = () => (
 
                 <Route path="/admin" element={<AdminPage><AdminZone /></AdminPage>} />
                 <Route path="/admin/events" element={<AdminPage><AdminEventWorkbench /></AdminPage>} />
-                <Route path="/admin/events/:id" element={<AdminPage><AdminEventWorkbench /></AdminPage>} />
+                <Route path="/admin/events/:id" element={<AdminPage><AdminEventDetail /></AdminPage>} />
                 <Route path="/admin/people" element={<AdminPage><AdminPeopleHub /></AdminPage>} />
                 <Route path="/admin/inbox" element={<AdminPage><AdminInbox /></AdminPage>} />
                 <Route path="/admin/repertoire" element={<AdminPage><AdminRepertoireZone /></AdminPage>} />

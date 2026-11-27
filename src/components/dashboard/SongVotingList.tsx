@@ -6,7 +6,7 @@ import { useSession } from "@/integrations/supabase/auth";
 import { showSuccess, showError } from "@/utils/toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ThumbsUp, Loader2, Music, User as UserIcon, Search, Trash2, Edit as EditIcon, MessageSquare, AlertCircle, Clock, MoreVertical, Copy, Info, X, Trophy } from "lucide-react";
+import { ThumbsUp, Loader2, Music, User as UserIcon, Search, Trash2, Edit as EditIcon, MessageSquare, AlertCircle, Clock, MoreVertical, Copy, Info, X, Trophy, LogIn } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -28,7 +28,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 interface SongSuggestion {
@@ -145,7 +144,7 @@ const SongVotingList: React.FC = () => {
 
   const handleVote = async (suggestionId: string) => {
     if (!user) {
-      showError("You must be logged in to vote.");
+      showError("Log in as a member to vote — it only takes a moment.");
       return;
     }
     const existingVote = userVotes?.find(vote => vote.suggestion_id === suggestionId);
@@ -213,11 +212,23 @@ const SongVotingList: React.FC = () => {
             <CardTitle className="text-xl font-black font-lora flex items-center gap-2">
               <Music className="h-5 w-5 text-primary" /> Song Suggestions
             </CardTitle>
-            <CardDescription className="text-sm font-medium text-muted-foreground">Vote for the songs you'd love to learn next!</CardDescription>
+            <CardDescription className="text-sm font-medium text-muted-foreground">Tap a thumb to vote — tap it again to undo. Let's choose what we sing next!</CardDescription>
           </div>
         </div>
       </CardHeader>
       <CardContent className="p-4 md:p-6 space-y-6">
+        {!user && !loadingSession && (
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
+            <div className="space-y-0.5">
+              <p className="text-sm font-black">Love a song? Make it count.</p>
+              <p className="text-xs font-medium text-muted-foreground">Log in as a member to vote and suggest songs for the next session.</p>
+            </div>
+            <Button asChild className="h-10 rounded-xl font-black shrink-0">
+              <a href="/login"><LogIn className="mr-2 h-4 w-4" /> Log in to vote</a>
+            </Button>
+          </div>
+        )}
+
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -233,7 +244,7 @@ const SongVotingList: React.FC = () => {
               </Button>
             )}
           </div>
-          <Select value={sortOrder} onValueChange={(value: string) => setSortOrder(value as 'asc' | 'desc')}>
+          <Select value={sortOrder} onValueChange={(value: string) => setSortOrder(value as 'votes_desc' | 'newest')}>
             <SelectTrigger className="w-full sm:w-[180px] h-10 rounded-xl font-black shadow-sm border-primary/10">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
@@ -258,17 +269,20 @@ const SongVotingList: React.FC = () => {
                 isSuggestedByCurrentUser && "border-l-4 border-l-accent"
               )}>
                 <div className="flex-shrink-0">
-                  <Button 
-                    variant={votedByCurrentUser ? "default" : "outline"} 
+                  <Button
+                    variant={votedByCurrentUser ? "default" : "outline"}
                     onClick={() => handleVote(song.id)}
-                    disabled={!user}
+                    title={!user ? "Log in to vote" : votedByCurrentUser ? "Remove your vote" : "Vote for this song"}
+                    aria-label={`${votedByCurrentUser ? "Remove vote from" : "Vote for"} ${song.title}`}
                     className={cn(
-                      "h-12 w-12 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all duration-200",
+                      "h-14 min-w-[68px] px-3 rounded-xl flex flex-col items-center justify-center gap-0.5 transition-all duration-200",
+                      !user && "opacity-70",
                       votedByCurrentUser ? "shadow-lg shadow-primary/20 scale-105" : "hover:border-primary hover:bg-primary/5"
                     )}
                   >
                     <ThumbsUp className={cn("h-4 w-4", votedByCurrentUser ? "fill-current" : "text-primary")} />
-                    <span className="text-xs font-black">{song.total_votes}</span>
+                    <span className="text-xs font-black leading-none">{song.total_votes}</span>
+                    <span className="text-[8px] font-black uppercase tracking-widest leading-none">{votedByCurrentUser ? "Voted" : "Vote"}</span>
                   </Button>
                 </div>
 
@@ -278,7 +292,14 @@ const SongVotingList: React.FC = () => {
                     {isTopVoted && <Trophy className="h-3 w-3 text-accent fill-current" />}
                   </div>
                   <p className="text-sm font-bold text-muted-foreground truncate">by {song.artist}</p>
-                  
+
+                  {song.reason && (
+                    <p className="flex items-start gap-1.5 text-xs italic leading-relaxed text-muted-foreground">
+                      <MessageSquare className="mt-0.5 h-3 w-3 shrink-0 text-primary" />
+                      <span className="line-clamp-2">{song.reason}</span>
+                    </p>
+                  )}
+
                   <div className="flex items-center gap-3 pt-1">
                     <div className="flex items-center gap-2 px-2 py-0.5 bg-muted rounded-full">
                       <Avatar className="h-4 w-4 border border-background">
@@ -287,23 +308,6 @@ const SongVotingList: React.FC = () => {
                       </Avatar>
                       <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">{suggestedByName}</span>
                     </div>
-                    {song.reason && (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger asChild>
-                            <div className="flex items-center gap-1 cursor-help text-primary hover:opacity-80 transition-opacity max-w-[150px]">
-                              <MessageSquare className="h-3 w-3 shrink-0" />
-                              <span className="text-[8px] font-black truncate italic uppercase tracking-widest">
-                                Reason
-                              </span>
-                            </div>
-                          </TooltipTrigger>
-                          <TooltipContent className="max-w-xs p-4 rounded-xl shadow-xl border-none bg-card">
-                            <p className="text-sm italic font-medium leading-relaxed text-foreground">"{song.reason}"</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    )}
                   </div>
                 </div>
 

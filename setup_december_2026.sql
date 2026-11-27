@@ -9,6 +9,10 @@
 --   * location / main_song are only filled when currently NULL (never overwrites)
 --
 -- Run in the Supabase dashboard: SQL Editor -> New query -> paste -> Run.
+--   STATUS (19 Nov 2026): the December event already had a 4-line budget (the
+--   detailed rows below). This file now matches that set so it is safe/idempotent
+--   to re-run. If you previously ran the older generic version, delete those
+--   duplicate rows first (see chat). Final expected: 6 lines, total $241.17.
 -- ============================================================================
 
 -- 1) Fill in the two details that are still blank (no-op if already set).
@@ -26,11 +30,13 @@ SELECT
   x.amount,
   x.category
 FROM (VALUES
-  ('Venue hire',     96.00::numeric, 'Venue'),
-  ('Sheet music',    42.50::numeric, 'Music'),
+  ('Auditorium, 3 hrs at $32', 96.00::numeric, 'Venue'),
+  ('Musicnotes SATB MN0117040, 10 prints at $4.25', 42.50::numeric, 'Sheet Music'),
   ('Musicnotes PDF',  4.27::numeric, 'Music'),
-  ('Booklets',       31.40::numeric, 'Printing'),
-  ('Instagram',      30.00::numeric, 'Marketing'),
+  ('Officeworks A4 12pp B&W saddle-stitched, 10 at $3.14', 31.40::numeric, 'Printing'),
+  -- Marketing: the original 'Social Media Ads $30' line is replaced by the actual
+  -- committed FB early-bird boost, 19–23 Nov, US$30.80 all-in ≈ A$47 at ~0.65 USD/AUD.
+  ('Facebook boost (early-bird, 19–23 Nov)', 47.00::numeric, 'Marketing'),
   ('Refreshments',   20.00::numeric, 'Refreshments')
 ) AS x(description, amount, category)
 WHERE NOT EXISTS (
