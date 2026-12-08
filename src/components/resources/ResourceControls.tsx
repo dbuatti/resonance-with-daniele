@@ -72,11 +72,11 @@ const ResourceControls: React.FC<ResourceControlsProps> = ({
         </div>
         
         {isAdmin && (
-          <div className="flex gap-4 w-full sm:w-auto justify-end">
-            <Button onClick={onAddFolder} variant="secondary">
+          <div className="flex flex-col sm:flex-row gap-2 sm:gap-4 w-full sm:w-auto justify-end">
+            <Button onClick={onAddFolder} variant="secondary" className="w-full sm:w-auto">
               <Folder className="mr-2 h-4 w-4" /> Add New Folder
             </Button>
-            <Button onClick={onAddResource}>
+            <Button onClick={onAddResource} className="w-full sm:w-auto">
               <Plus className="mr-2 h-4 w-4" /> Add New Resource
             </Button>
           </div>
@@ -96,7 +96,7 @@ const ResourceControls: React.FC<ResourceControlsProps> = ({
         )}
 
         <Select value={filterType} onValueChange={setFilterType}>
-          <SelectTrigger className={cn("w-[150px]", filterType !== 'all' && "bg-primary/10 border-primary text-primary")}>
+          <SelectTrigger className={cn("w-full sm:w-[150px]", filterType !== 'all' && "bg-primary/10 border-primary text-primary")}>
             <Filter className="h-4 w-4 mr-2" />
             <SelectValue placeholder="Filter by Type" />
           </SelectTrigger>
@@ -111,7 +111,7 @@ const ResourceControls: React.FC<ResourceControlsProps> = ({
         </Select>
 
         <Select value={filterVoicePart} onValueChange={setFilterVoicePart}>
-          <SelectTrigger className={cn("w-[180px]", filterVoicePart !== 'all' && "bg-primary/10 border-primary text-primary")}>
+          <SelectTrigger className={cn("w-full sm:w-[180px]", filterVoicePart !== 'all' && "bg-primary/10 border-primary text-primary")}>
             <Mic2 className="h-4 w-4 mr-2" />
             <SelectValue placeholder="Filter by Part" />
           </SelectTrigger>
@@ -126,7 +126,7 @@ const ResourceControls: React.FC<ResourceControlsProps> = ({
         </Select>
 
         <Select value={sortBy} onValueChange={setSortBy}>
-          <SelectTrigger className="w-[150px]">
+          <SelectTrigger className="w-full sm:w-[150px]">
             <SortAsc className="h-4 w-4 mr-2" />
             <SelectValue placeholder="Sort By" />
           </SelectTrigger>
@@ -142,6 +142,7 @@ const ResourceControls: React.FC<ResourceControlsProps> = ({
           size="icon"
           onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
           disabled={sortBy === 'sort_order'}
+          className="w-full sm:w-10"
         >
           <SortAsc className={`h-4 w-4 transition-transform ${sortOrder === 'desc' ? 'rotate-180' : ''}`} />
         </Button>

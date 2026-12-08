@@ -57,7 +57,7 @@ const UnreadIssueReportsNotice: React.FC = () => {
       variant="destructive"
       size="lg"
       className={cn(
-        "fixed bottom-24 right-8 p-3 rounded-full shadow-lg z-50 flex items-center gap-2 animate-pulse-slow", // Added animate-pulse-slow
+        "fixed bottom-44 right-4 sm:bottom-24 sm:right-8 p-3 rounded-full shadow-lg z-50 flex items-center gap-2 animate-pulse-slow", // Added animate-pulse-slow
         "transition-all duration-300",
         "bg-red-600 hover:bg-red-700 text-white" // Ensure it's red
       )}

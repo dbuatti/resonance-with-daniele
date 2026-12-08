@@ -36,7 +36,7 @@ const BackToTopButton: React.FC = () => {
     <Button
       onClick={scrollToTop}
       className={cn(
-        "fixed bottom-8 right-8 p-3 rounded-full shadow-lg transition-all duration-300 z-50",
+        "fixed bottom-28 right-4 sm:bottom-8 sm:right-8 p-3 rounded-full shadow-lg transition-all duration-300 z-50",
         isVisible ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
       )}
       size="icon"

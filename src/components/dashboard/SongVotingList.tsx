@@ -6,7 +6,8 @@ import { useSession } from "@/integrations/supabase/auth";
 import { showSuccess, showError } from "@/utils/toast";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ThumbsUp, Loader2, Music, User as UserIcon, Search, Trash2, Edit as EditIcon, MessageSquare, AlertCircle, Clock, MoreVertical, Copy, Info, X, Trophy, LogIn } from "lucide-react";
+import { ThumbsUp, Loader2, Music, User as UserIcon, Search, Trash2, Edit as EditIcon, MessageSquare, AlertCircle, Clock, MoreVertical, Copy, Info, X, Trophy, LogIn, RefreshCw } from "lucide-react";
+import { Link } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -99,7 +100,7 @@ const SongVotingList: React.FC = () => {
     return data || [];
   };
 
-  const { data: allSuggestions, isLoading: loadingSuggestions } = useQuery<SongSuggestion[], Error, SongSuggestion[], ['songSuggestions']>({
+  const { data: allSuggestions, isLoading: loadingSuggestions, isError: suggestionsError, refetch: refetchSuggestions } = useQuery<SongSuggestion[], Error, SongSuggestion[], ['songSuggestions']>({
     queryKey: ['songSuggestions'],
     queryFn: fetchAllSongSuggestions,
     enabled: !loadingSession,
@@ -144,7 +145,7 @@ const SongVotingList: React.FC = () => {
 
   const handleVote = async (suggestionId: string) => {
     if (!user) {
-      showError("Log in as a member to vote — it only takes a moment.");
+      showError("Log in as a member to vote. It only takes a moment.");
       return;
     }
     const existingVote = userVotes?.find(vote => vote.suggestion_id === suggestionId);
@@ -204,6 +205,19 @@ const SongVotingList: React.FC = () => {
     );
   }
 
+  if (suggestionsError) {
+    return (
+      <Card className="soft-shadow rounded-2xl border-none p-8 text-center">
+        <AlertCircle className="h-10 w-10 text-muted-foreground mx-auto mb-4 opacity-40" />
+        <p className="text-lg font-bold font-lora">The song list didn't load just now.</p>
+        <p className="text-sm text-muted-foreground mt-1">Check your connection and have another go.</p>
+        <Button variant="outline" className="mt-5 rounded-xl font-bold" onClick={() => refetchSuggestions()}>
+          <RefreshCw className="mr-2 h-4 w-4" /> Try again
+        </Button>
+      </Card>
+    );
+  }
+
   return (
     <Card className="soft-shadow rounded-2xl border-none overflow-hidden animate-fade-in-up">
       <CardHeader className="bg-muted/30 pb-6">
@@ -212,7 +226,7 @@ const SongVotingList: React.FC = () => {
             <CardTitle className="text-xl font-black font-lora flex items-center gap-2">
               <Music className="h-5 w-5 text-primary" /> Song Suggestions
             </CardTitle>
-            <CardDescription className="text-sm font-medium text-muted-foreground">Tap a thumb to vote — tap it again to undo. Let's choose what we sing next!</CardDescription>
+            <CardDescription className="text-sm font-medium text-muted-foreground">Tap a thumb to vote, tap it again to undo. Let's choose what we sing next.</CardDescription>
           </div>
         </div>
       </CardHeader>
@@ -224,7 +238,7 @@ const SongVotingList: React.FC = () => {
               <p className="text-xs font-medium text-muted-foreground">Log in as a member to vote and suggest songs for the next session.</p>
             </div>
             <Button asChild className="h-10 rounded-xl font-black shrink-0">
-              <a href="/login"><LogIn className="mr-2 h-4 w-4" /> Log in to vote</a>
+              <Link to="/login"><LogIn className="mr-2 h-4 w-4" /> Log in to vote</Link>
             </Button>
           </div>
         )}
@@ -239,7 +253,7 @@ const SongVotingList: React.FC = () => {
               className="pl-9 h-10 rounded-xl font-bold shadow-sm border-primary/10 focus-visible:ring-primary"
             />
             {searchTerm && (
-              <Button variant="ghost" size="icon" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-lg" onClick={() => setSearchTerm("")}>
+              <Button variant="ghost" size="icon" aria-label="Clear search" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-lg" onClick={() => setSearchTerm("")}>
                 <X className="h-4 w-4" />
               </Button>
             )}
@@ -282,7 +296,7 @@ const SongVotingList: React.FC = () => {
                   >
                     <ThumbsUp className={cn("h-4 w-4", votedByCurrentUser ? "fill-current" : "text-primary")} />
                     <span className="text-xs font-black leading-none">{song.total_votes}</span>
-                    <span className="text-[8px] font-black uppercase tracking-widest leading-none">{votedByCurrentUser ? "Voted" : "Vote"}</span>
+                    <span className="text-[10px] font-black uppercase tracking-widest leading-none">{votedByCurrentUser ? "Voted" : "Vote"}</span>
                   </Button>
                 </div>
 
@@ -306,7 +320,7 @@ const SongVotingList: React.FC = () => {
                         <AvatarImage src={song.profiles?.avatar_url || ""} />
                         <AvatarFallback className="bg-primary/10 text-primary text-[8px] font-black"><UserIcon className="h-2 w-2" /></AvatarFallback>
                       </Avatar>
-                      <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">{suggestedByName}</span>
+                      <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{suggestedByName}</span>
                     </div>
                   </div>
                 </div>
@@ -314,7 +328,7 @@ const SongVotingList: React.FC = () => {
                 {(user?.is_admin || isSuggestedByCurrentUser) && (
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-muted-foreground opacity-0 group-hover:opacity-100 transition-all hover:bg-muted">
+                      <Button variant="ghost" size="icon" aria-label={`Actions for ${song.title}`} className="h-9 w-9 rounded-lg text-muted-foreground opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all hover:bg-muted">
                         <MoreVertical className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -346,9 +360,14 @@ const SongVotingList: React.FC = () => {
               </div>
             );
           }) : (
-            <div className="text-center py-12 bg-muted/20 rounded-2xl border-2 border-dashed border-muted-foreground/10">
+            <div className="text-center py-12 px-4 bg-muted/20 rounded-2xl border-2 border-dashed border-muted-foreground/10">
               <Music className="h-12 w-12 text-muted-foreground mx-auto mb-3 opacity-10" />
-              <p className="text-sm font-black text-muted-foreground font-lora">No songs found.</p>
+              <p className="text-sm font-black text-muted-foreground font-lora">
+                {searchTerm ? "No songs match your search." : "No songs suggested yet."}
+              </p>
+              <p className="text-xs font-medium text-muted-foreground mt-1">
+                {searchTerm ? "Try a different title or artist." : "Be the first to suggest one."}
+              </p>
             </div>
           )}
         </div>

@@ -23,7 +23,7 @@ const BottomNav: React.FC = () => {
   ];
 
   return (
-    <nav aria-label="Primary" className="sm:hidden fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-xl border-t border-border/50 z-50 px-4 pb-6 pt-3">
+    <nav aria-label="Primary" className="sm:hidden fixed bottom-0 left-0 right-0 bg-background/80 backdrop-blur-xl border-t border-border/50 z-50 px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3">
       <div className="flex justify-between items-end max-w-md mx-auto">
         {navItems.map((item) => {
           const isActive = location.pathname === item.path;
@@ -64,7 +64,7 @@ const BottomNav: React.FC = () => {
               </div>
               <span className={cn(
                 "text-[10px] font-black uppercase tracking-widest",
-                isActive ? "opacity-100" : "opacity-50"
+                isActive ? "opacity-100" : "opacity-70"
               )}>
                 {item.label}
               </span>

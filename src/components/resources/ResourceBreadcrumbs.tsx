@@ -16,14 +16,14 @@ interface ResourceBreadcrumbsProps {
 
 const ResourceBreadcrumbs: React.FC<ResourceBreadcrumbsProps> = ({ breadcrumbs, onNavigate }) => {
   return (
-    <nav className="mb-4 flex items-center space-x-2 text-sm text-muted-foreground">
+    <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
       {breadcrumbs.map((crumb, index) => (
         <React.Fragment key={crumb.id || 'root'}>
           <Button
             variant="link"
             size="sm"
             onClick={() => onNavigate(crumb.id)}
-            className="p-0 h-auto text-primary hover:text-primary/80"
+            className="p-0 h-auto py-1 text-primary hover:text-primary/80"
           >
             {crumb.id === null ? <Home className="h-4 w-4 mr-1" /> : <Folder className="h-4 w-4 mr-1" />}
             {crumb.name}

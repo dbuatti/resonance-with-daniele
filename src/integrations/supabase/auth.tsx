@@ -135,7 +135,8 @@ export const SessionContextProvider = ({ children }: { children: React.ReactNode
   useEffect(() => {
     if (!initialLoading && !isLoggingOut) {
       const publicPaths = ['/', '/events', '/resources', '/current-event', '/next', '/login', '/learn-more', '/song-suggestions'];
-      if (!user && !publicPaths.includes(location.pathname)) navigate('/login');
+      const isPublic = publicPaths.includes(location.pathname) || location.pathname.startsWith('/feedback');
+      if (!user && !isPublic) navigate('/login');
       else if (location.pathname.startsWith('/admin') && user && !user.is_admin) navigate('/');
     }
   }, [user, initialLoading, isLoggingOut, location.pathname, navigate]);

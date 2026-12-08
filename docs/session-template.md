@@ -1,0 +1,193 @@
+# Resonance Choir — Session Template & Playbook
+
+Reusable template for planning any Resonance Pop-Up Choir session. Copy this file, fill in the event-specific details, and work through each phase.
+
+---
+
+## 1. Event Facts (fill in per session)
+
+| Field | Value |
+|---|---|
+| **Title** | Resonance Pop-Up Choir: [Song Title] |
+| **Date** | [Day DD Month YYYY] |
+| **Time** | [10:00am–1:00pm AEDT] |
+| **Venue** | Armadale Baptist Church (Auditorium), 88 Kooyong Rd, Armadale VIC 3143 |
+| **Song** | [Song] by [Artist], SATB arrangement |
+| **Arrangement** | [e.g. Ed Lojeski (Glee) / Pentatonix / custom] |
+| **Tickets** | General $[35], Duo/Pair $[50]. Early bird $[30] until [date] |
+| **Booking link** | https://events.humanitix.com/[slug] |
+| **Hub link** | https://resonancechoir.danielebuatti.com/sessions |
+| **Leader** | Daniele Buatti (music director, pianist, voice coach) |
+| **Audience** | All ages, no experience needed, no music reading required, inclusive LGBTQIA+ space |
+
+---
+
+## 2. Budget (fill in per session)
+
+| Category | Description | Amount |
+|---|---|---|
+| Venue | Auditorium, 3 hrs at $32 | $96.00 |
+| Bond | $200 (refunded, carries over) | $200.00 |
+| Sheet Music | Musicnotes SATB licence | $[42.50] |
+| Music | Musicnotes PDF | $4.27 |
+| Printing | Officeworks A3 B&W booklets | $[47.10] |
+| Marketing | Facebook boost | $[30.58] |
+| Refreshments | [biscuits / water] | $20.00 |
+| **Total** | | **$[240.45]**
+| **With 10% contingency** | | **$[264.50]**
+
+Break-even: $[total] / $[ticket price] = [N] tickets
+
+### Venue booking
+
+- **Contact**: Kim Molineux, office@armadalebaptist.org
+- **Room**: Auditorium (not the Hall)
+- **Rate**: $32/hour, 3-hour minimum = $96
+- **Bond**: $200 (carries over between bookings, refunded at end if no damage)
+- **Capacity**: ~90 tickets, expect 15-25 people
+- **Flyers**: A5 on the wooden pulpit-type table at the rear of the foyer
+- **Hire Agreement**: Kim sends a form, fill it out and return by email
+- **Invoice**: Kim sends after agreement is returned
+- **Booking pattern**: Email Kim with 2-3 candidate dates, offer morning (10am-1pm) and afternoon (2pm-5pm) slots. She holds both tentatively, you pick one.
+- **Watch for**: state elections, public holidays, weddings (the 12 Dec slot was blocked by a wedding in Dec 2026)
+
+---
+
+## 3. Promo Plan (12 channels)
+
+Work through these in order. Each has a draft in `~/Projects/daniele buatti/drafts/`.
+
+| # | Channel | Timing | Draft file | Status |
+|---|---|---|---|---|
+| 1 | Flyers (Canva + QR) | 2+ weeks before | — | ☐ |
+| 2 | FB page post (Daniele + Resonance page) | 1 week before | `choir-[mon]-fb-page-post-[date].md` | ☐ |
+| 3 | FB community groups (3 variants) | 1 week before, stagger | `choir-[mon]-fb-group-posts-[date].md` | ☐ |
+| 4 | FB Event page | Create early | — | ☐ |
+| 5 | FB + IG stories (2 sets) | Set 1 early, set 2 day before | `choir-[mon]-fb-stories-[date].md` | ☐ |
+| 6 | Short video / reel (30-45s) | 3-5 days before | `choir-[mon]-video-brief-[date].md` | ☐ |
+| 7 | WhatsApp Heartbeats group | 1-2 days before | `choir-[mon]-heartbeats-[date].md` | ☐ |
+| 8 | Kit email newsletter | 3-2 days before | `choir-[mon]-kit-email-[date].md` | ☐ |
+| 9 | Personal outreach (10 People Rule) | 10 days before → ongoing | Outreach tracker in admin | ☐ |
+| 10 | Substack (optional) | Anytime | — | ☐ |
+| 11 | Humanitix service email | 2-3 days before | `choir-[mon]-service-email-[date].md` | ☐ |
+| 12 | Local partnerships + boost | Ongoing | — | ☐ |
+
+### Already-done items (check off)
+- ☐ Early bird email sent
+- ☐ Song reveal / announcement posts
+- ☐ Humanitix page live with full details
+- ☐ Boost confirmed and paid
+
+---
+
+## 4. Email Templates
+
+### A. Kit Newsletter (general list ~144 subscribers)
+- **Template**: Kit "DANIELE BAUTTI HTML" (id 5122471)
+- **From**: Daniele Buatti <info@danielebuatti.com>
+- **Subject pattern**: `[Song Title], Sat [DD] [Mon] 🎶`
+- **Preheader**: `One song. Four parts. One Saturday morning in Armadale.`
+- **Structure**: Greeting → intro → event card (feature) → sign-off → booking links → footer
+- **Brand tokens**: Outfit font, Navy #00022D, Pink #DB4CA3, Link pink #B43C86, Muted #5A5C73, Pink wash #FBF0F7, BG #F6F4F8
+
+### B. Humanitix Service Email — Day Before (ticket holders only)
+- **Channel**: Humanitix Email campaigns (service messages only, never marketing)
+- **Merge tag**: `@FirstName` (Humanitix) not `{{ first_name }}` (Kit)
+- **Subject pattern**: `Everything you need for tomorrow morning`
+- **Structure**: Warm greeting → song mention → festive note (carols?) → practical logistics (arrival time, what to bring, parking) → share link → sign-off
+- **Sign-off**: "Warmly, Daniele" (more casual than the pre-session email)
+- **Tone**: Warm, practical, reassuring. Mention parking and station. Invite song requests.
+
+### C. Humanitix Service Email — Pre-Session (ticket holders only)
+- **Channel**: Humanitix Email campaigns (service messages only)
+- **Merge tag**: `@FirstName`
+- **Subject pattern**: `See you [day]: [Song Title] 🎶`
+- **Structure**: Arrival time → what to bring → online hub link → welcome note → sign-off
+- **Sign-off**: "See you in the circle, Daniele"
+- **Tone**: Calm, detailed. Mention printouts provided, no need to prepare.
+
+### D. Sales / Last-Minute Emails
+- Kit email to general list (same template as A)
+- Personal note to past attendees who haven't booked
+- Bring-a-friend ask to people who already bought
+
+---
+
+## 5. Social Media Rules
+
+- **Instagram**: Post on `@daniele.buatti`, invite `@resonance.choir.melb` as collaborator
+- **Facebook**: Post on Daniele page + Resonance Choir page (`profile.php?id=61583841098904`)
+- **Never** tag `@resonance.with.daniele` (that's body work, not choir)
+- **Never** co-mingle the two Resonance accounts on one post
+- **Hashtags**: `#ResonanceChoir #PopUpChoir #MelbourneChoir #MelbourneSingers #[SongHashtag] #Armadale #Stonnington #CommunityChoir #SingTogether #MelbourneEvents`
+- **No prices in public copy** unless Daniele explicitly asks
+- **No em dashes** ever
+- **Australian English** throughout
+
+---
+
+## 6. Admin Workbench Tabs (per event)
+
+The admin workbench at `/admin/events/[id]` has these tabs:
+
+| Tab | What it does |
+|---|---|
+| Overview | Ticket count, revenue, net profit, break-even, copy tools, Humanitix link |
+| Preparation | Event prep checklist |
+| Marketing | Execution checklist, FB groups tracker, 10 People Rule outreach |
+| Attendees | Order list from Humanitix |
+| Finance | Ticket sales logger, expense logger, flash sale manager |
+| Feedback | Event feedback responses |
+| Notes | Brain dump (auto-saves) |
+
+---
+
+## 7. Repertoire Pipeline
+
+Songs move through: `idea` → `considering` → `chosen` → `performed` → `passed`
+
+Managed in Admin Repertoire Zone (`/admin/repertoire`). Community suggestions with voting also feed in.
+
+---
+
+## 8. Post-Session
+
+- ☐ Collect feedback via the feedback form
+- ☐ Send thank-you email
+- ☐ Video permission contacts (if filming) — see `video-permission-contacts.md`
+- ☐ Log expenses and actual ticket revenue
+- ☐ Update repertoire status to `performed`
+- ☐ Brain dump notes for next session
+
+---
+
+## 9. Key Links
+
+| Resource | URL |
+|---|---|
+| Public site | https://resonancechoir.danielebuatti.com |
+| Member hub | https://resonancechoir.danielebuatti.com/sessions |
+| Humanitix | https://events.humanitix.com/resonance-choir-dec |
+| Kit template | https://app.kit.com/account/email_layout_templates/5122471/edit |
+| Kit dashboard | https://kit.com |
+| Humanitix dashboard | https://humanitix.com |
+| Instagram (choir) | https://instagram.com/resonance.choir.melb |
+| Instagram (Daniele) | https://instagram.com/daniele.buatti |
+| Facebook (choir page) | https://facebook.com/profile.php?id=61583841098904 |
+| Facebook (community group) | https://www.facebook.com/groups/828921456594314/ |
+| Facebook (event) | https://www.facebook.com/events/2201725047391608 |
+| Canva flyer | https://www.canva.com/design/editor/shell?designId=DAG3VQxAwaw |
+| Community group (old link) | https://www.facebook.com/share/g/172Pdo3b1n/ |
+
+---
+
+## 10. Voice & Brand Rules
+
+- No em dashes, ever
+- Australian English
+- Warm, calm, no hype
+- Draft only — nothing published without explicit approval
+- "No experience needed" and "no music reading required" in every public description
+- Inclusive LGBTQIA+ space
+- Cost barrier: "just reply and we will work something out"
+- Sign off emails: "Warmly, Daniele" or "See you in the circle, Daniele"

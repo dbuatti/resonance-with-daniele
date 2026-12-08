@@ -63,15 +63,15 @@ const EventHorizontalCard: React.FC<EventHorizontalCardProps> = ({
       <div className="flex-1 min-w-0 space-y-1 text-center md:text-left">
         <div className="flex flex-wrap justify-center md:justify-start items-center gap-2 mb-1">
           {isPast ? (
-            <Badge variant="secondary" className="text-[8px] font-black uppercase tracking-widest px-2 py-0">Past Event</Badge>
+            <Badge variant="secondary" className="text-[10px] font-black uppercase tracking-widest px-2 py-0.5">Past Event</Badge>
           ) : (
-            <Badge className="bg-green-500 text-white text-[8px] font-black uppercase tracking-widest px-2 py-0">Upcoming</Badge>
+            <Badge className="bg-green-700 text-white text-[10px] font-black uppercase tracking-widest px-2 py-0.5">Upcoming</Badge>
           )}
           <span className="text-[10px] font-bold text-muted-foreground flex items-center gap-1">
             <MapPin className="h-3 w-3" /> {event.location || "Armadale"}
           </span>
         </div>
-        <h3 className="text-xl font-black font-lora leading-tight truncate group-hover:text-primary transition-colors">
+        <h3 className="text-xl font-black font-lora leading-tight line-clamp-2 group-hover:text-primary transition-colors">
           {event.title}
         </h3>
       </div>
@@ -90,7 +90,7 @@ const EventHorizontalCard: React.FC<EventHorizontalCardProps> = ({
           </Button>
         )}
 
-        <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-muted-foreground" onClick={() => onShare(event)}>
+        <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-muted-foreground" onClick={() => onShare(event)} aria-label={`Share ${event.title}`}>
           <Share2 className="h-4 w-4" />
         </Button>
 

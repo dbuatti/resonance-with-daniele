@@ -156,9 +156,9 @@ const SurveyForm: React.FC = () => {
   return (
     <Card className="p-6 md:p-8 shadow-lg rounded-xl">
       <CardHeader>
-        <CardTitle className="text-2xl font-bold font-lora">Market Research Survey</CardTitle>
+        <CardTitle className="text-2xl font-bold font-lora">A little about you</CardTitle>
         <CardDescription className="text-muted-foreground">
-          Help me understand my community better by answering a few questions. You can update your responses anytime!
+          Help me understand our community better by answering a few questions. There are no wrong answers, and you can update your responses anytime.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -170,7 +170,7 @@ const SurveyForm: React.FC = () => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>How did you hear about Resonance with Daniele?</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select an option" />
@@ -273,7 +273,7 @@ const SurveyForm: React.FC = () => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>What is your general singing experience level?</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select your experience level" />
@@ -297,7 +297,7 @@ const SurveyForm: React.FC = () => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>How often would you like to attend choir sessions?</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select frequency" />
@@ -321,7 +321,7 @@ const SurveyForm: React.FC = () => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>What time of day works best for you to attend choir sessions?</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select preferred time" />
@@ -409,7 +409,7 @@ const SurveyForm: React.FC = () => {
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>How important is it for you to attend a welcoming and inclusive environment?</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select importance" />

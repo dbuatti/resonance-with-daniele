@@ -31,7 +31,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="min-h-screen flex items-center justify-center bg-background" role="status" aria-live="polite">
         <div className="flex flex-col items-center gap-6">
           <div className="relative">
             <div className="w-16 h-16 border-4 border-primary/20 rounded-full animate-pulse" />
@@ -51,20 +51,26 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           <div className="mx-auto max-w-6xl w-full flex justify-between items-center px-4 md:px-6 py-3 md:py-4">
             <Link to="/" className="flex items-center gap-2.5">
               <img src={resonanceLogo} alt="Resonance" className="h-9 w-9 rounded-lg" />
-              <span className="text-lg md:text-xl font-black font-lora tracking-tight text-foreground">
+              <span className="hidden sm:inline text-lg md:text-xl font-black font-lora tracking-tight text-foreground">
                 Resonance
               </span>
             </Link>
-            <nav aria-label="Main" className="flex items-center gap-2 md:gap-4">
+            <nav aria-label="Main" className="flex items-center gap-1.5 sm:gap-2 md:gap-4">
               <ThemeToggle />
               <Button asChild variant="ghost" className="hidden md:inline-flex font-semibold">
                 <Link to="/learn-more">How it works</Link>
               </Button>
-              <Button asChild className="rounded-lg font-bold px-4 md:px-5">
-                <a href="/next">Book Your Spot</a>
+              <Button asChild className="rounded-lg font-bold px-3 sm:px-4 md:px-5">
+                <a href="/next">
+                  <span className="sm:hidden">Book</span>
+                  <span className="hidden sm:inline">Book Your Spot</span>
+                </a>
               </Button>
               <Button asChild variant="outline" className="rounded-lg font-semibold px-3 sm:px-4">
-                <Link to="/login">Member Login</Link>
+                <Link to="/login">
+                  <span className="sm:hidden">Log in</span>
+                  <span className="hidden sm:inline">Member Login</span>
+                </Link>
               </Button>
             </nav>
           </div>

@@ -124,7 +124,10 @@ const AppSidebar: React.FC = () => {
           <SidebarMenuItem>
             <SidebarMenuButton 
               asChild 
-              className="h-14 px-2 rounded-2xl hover:bg-sidebar-accent/20 transition-all group"
+              className={cn(
+                "h-14 px-2 rounded-2xl hover:bg-sidebar-accent/20 transition-all group",
+                location.pathname.startsWith("/profile") && "bg-sidebar-accent/40"
+              )}
             >
               <Link to="/profile" className="flex items-center gap-3">
                 <Avatar className="h-9 w-9 border-2 border-background shadow-sm shrink-0">

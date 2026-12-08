@@ -78,7 +78,7 @@ const PdfListView: React.FC<PdfListViewProps> = ({ resources, folders, onDownloa
                 Document Title <ArrowUpDown className="ml-2 h-4 w-4" />
               </Button>
             </TableHead>
-            <TableHead>
+            <TableHead className="hidden sm:table-cell">
               <Button variant="ghost" onClick={() => toggleSort('file_size')} className="hover:bg-transparent p-0 font-bold">
                 Size <ArrowUpDown className="ml-2 h-4 w-4" />
               </Button>
@@ -88,7 +88,7 @@ const PdfListView: React.FC<PdfListViewProps> = ({ resources, folders, onDownloa
                 Date Added <ArrowUpDown className="ml-2 h-4 w-4" />
               </Button>
             </TableHead>
-            <TableHead>Folder Month</TableHead>
+            <TableHead className="hidden md:table-cell">Folder Month</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
@@ -115,7 +115,7 @@ const PdfListView: React.FC<PdfListViewProps> = ({ resources, folders, onDownloa
                     </div>
                   </div>
                 </TableCell>
-                <TableCell className="text-muted-foreground text-sm">
+                <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">
                   <div className="flex items-center gap-1">
                     <HardDrive className="h-3 w-3" />
                     {formatFileSize(pdf.file_size)}
@@ -127,7 +127,7 @@ const PdfListView: React.FC<PdfListViewProps> = ({ resources, folders, onDownloa
                     {format(parseISO(pdf.created_at), "MMM d, yyyy")}
                   </div>
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden md:table-cell">
                   <Badge variant="secondary" className="bg-primary/10 text-primary border-none font-bold flex items-center w-fit gap-1">
                     <FolderOpen className="h-3 w-3" />
                     {getFolderMonth(pdf.folder_id)}
@@ -140,7 +140,7 @@ const PdfListView: React.FC<PdfListViewProps> = ({ resources, folders, onDownloa
                         <Edit className="h-4 w-4" />
                       </Button>
                     )}
-                    <Button size="sm" variant="outline" onClick={() => onDownload(pdf)} className="h-8 rounded-lg font-bold">
+                    <Button size="sm" variant="outline" onClick={() => onDownload(pdf)} className="h-9 rounded-lg font-bold">
                       <Download className="h-3.5 w-3.5 mr-1.5" /> Download
                     </Button>
                   </div>

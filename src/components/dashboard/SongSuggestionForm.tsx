@@ -138,9 +138,9 @@ const SongSuggestionForm: React.FC<SongSuggestionFormProps> = ({ onSuggestionAdd
               name="title"
               render={({ field }) => (
                 <FormItem className="space-y-1">
-                  <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Song Title</FormLabel>
+                  <FormLabel className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Song Title</FormLabel>
                   <FormControl>
-                    <Input placeholder="Bohemian Rhapsody" {...field} disabled={isSubmittedSuccessfully} className="h-9 rounded-lg text-sm" />
+                    <Input placeholder="Bohemian Rhapsody" {...field} disabled={isSubmittedSuccessfully} className="h-10 rounded-lg text-sm" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -151,9 +151,9 @@ const SongSuggestionForm: React.FC<SongSuggestionFormProps> = ({ onSuggestionAdd
               name="artist"
               render={({ field }) => (
                 <FormItem className="space-y-1">
-                  <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Artist</FormLabel>
+                  <FormLabel className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Artist</FormLabel>
                   <FormControl>
-                    <Input placeholder="Queen" {...field} disabled={isSubmittedSuccessfully} className="h-9 rounded-lg text-sm" />
+                    <Input placeholder="Queen" {...field} disabled={isSubmittedSuccessfully} className="h-10 rounded-lg text-sm" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -164,7 +164,7 @@ const SongSuggestionForm: React.FC<SongSuggestionFormProps> = ({ onSuggestionAdd
               name="reason"
               render={({ field }) => (
                 <FormItem className="space-y-1">
-                  <FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Why this song? (Optional)</FormLabel>
+                  <FormLabel className="text-[11px] font-black uppercase tracking-widest text-muted-foreground">Why this song? (Optional)</FormLabel>
                   <FormControl>
                     <Textarea
                       placeholder="I love the harmonies..."
@@ -182,7 +182,7 @@ const SongSuggestionForm: React.FC<SongSuggestionFormProps> = ({ onSuggestionAdd
               control={form.control}
               name="submit_anonymously"
               render={({ field }) => (
-                <FormItem className="flex flex-row items-start space-x-2 space-y-0 rounded-lg border p-2 bg-background/50">
+                <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-lg border p-3 bg-background/50">
                   <FormControl>
                     <Checkbox
                       checked={field.value}
@@ -191,7 +191,7 @@ const SongSuggestionForm: React.FC<SongSuggestionFormProps> = ({ onSuggestionAdd
                     />
                   </FormControl>
                   <div className="space-y-0.5 leading-none">
-                    <FormLabel className="text-[10px] font-bold">
+                    <FormLabel className="text-xs font-bold">
                       Submit Anonymously
                     </FormLabel>
                   </div>

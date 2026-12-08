@@ -76,7 +76,7 @@ const ReportIssueButton: React.FC = () => {
         <Button
           variant="outline"
           size="icon"
-          className="fixed bottom-8 right-24 p-3 rounded-full shadow-lg z-50 bg-background hover:bg-muted transition-all duration-300"
+          className="fixed bottom-28 right-20 sm:bottom-8 sm:right-24 p-3 rounded-full shadow-lg z-50 bg-background hover:bg-muted transition-all duration-300"
           title="Report an Issue"
         >
           <MessageSquare className="h-5 w-5 text-primary" />

@@ -30,6 +30,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { useLocation } from "react-router-dom";
 
@@ -181,14 +182,18 @@ const SessionHub: React.FC = () => {
                   <p className="text-lg opacity-80 font-medium">{event.description || "A morning of harmony and connection in Armadale."}</p>
                 </div>
                 <div className="flex flex-wrap justify-center md:justify-start gap-6">
-                  <div className="flex items-center gap-2 font-bold"><MapPin className="h-5 w-5 text-accent" /> {event.location || "Armadale Baptist Church"}</div>
-                  <div className="flex items-center gap-2 font-bold"><Clock className="h-5 w-5 text-accent" /> {event.start_time || "10:00am"} — {event.end_time || "1:00pm"}</div>
+                  <div className="flex items-center gap-2 font-bold"><MapPin className="h-5 w-5 text-primary-foreground/80" /> {event.location || "Armadale Baptist Church"}</div>
+                  <div className="flex items-center gap-2 font-bold"><Clock className="h-5 w-5 text-primary-foreground/80" /> {event.start_time || "10:00am"} to {event.end_time || "1:00pm"}</div>
                 </div>
-                <Button asChild size="lg" className="h-14 px-8 text-lg font-black rounded-2xl bg-white text-primary hover:bg-white/90 shadow-2xl group">
-                  <a href={event.humanitix_link || "#"} target="_blank" rel="noopener noreferrer">
-                    Book Your Spot <Ticket className="ml-2 h-5 w-5 transition-transform group-hover:rotate-12" />
-                  </a>
-                </Button>
+                {event.humanitix_link ? (
+                  <Button asChild size="lg" className="h-14 px-8 text-lg font-black rounded-2xl bg-primary-foreground text-primary hover:bg-primary-foreground/90 shadow-2xl group">
+                    <a href={event.humanitix_link} target="_blank" rel="noopener noreferrer">
+                      Book Your Spot <Ticket className="ml-2 h-5 w-5 transition-transform group-hover:rotate-12" />
+                    </a>
+                  </Button>
+                ) : (
+                  <p className="text-sm font-bold uppercase tracking-widest text-primary-foreground/70">Booking opens soon</p>
+                )}
               </div>
               <div className="hidden lg:block w-48 h-48 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 rotate-3">
                 <img src="/images/choir-session-2.jpg" alt="Session" className="w-full h-full object-cover" />
@@ -337,7 +342,7 @@ const SessionHub: React.FC = () => {
           </div>
           <h1 className="text-5xl md:text-8xl font-black font-lora tracking-tighter leading-none">Session Hub</h1>
           <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl font-medium leading-relaxed">
-            Everything you need for our sessions—booking, location, and practice materials—all in one place.
+            Everything you need for our sessions: booking, location, and practice materials, all in one place.
           </p>
         </div>
 
@@ -367,7 +372,14 @@ const SessionHub: React.FC = () => {
         )}
       </header>
 
-      {currentEvent ? (
+      {isLoading ? (
+        <div className="space-y-8" aria-busy="true" aria-label="Loading sessions">
+          <Skeleton className="h-56 w-full rounded-[2.5rem]" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
+          </div>
+        </div>
+      ) : currentEvent ? (
         <section id={`event-${currentEvent.id}`} className="space-y-12 animate-fade-in-up scroll-mt-24">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b-8 border-primary pb-8">
             <div className="space-y-4">
@@ -408,7 +420,7 @@ const SessionHub: React.FC = () => {
             </div>
           ) : (
             <p className="mt-4 text-lg text-muted-foreground font-medium">
-              New dates are added regularly — check back soon.
+              New dates are added regularly. Check back soon.
             </p>
           )}
         </div>

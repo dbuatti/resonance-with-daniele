@@ -99,7 +99,12 @@ const Events: React.FC = () => {
   };
 
   if (loadingUserSession || !user?.is_admin) {
-    return <div className="p-20 text-center"><Loader2 className="animate-spin h-12 w-12 mx-auto text-primary" /></div>;
+    return (
+      <div className="py-20 text-center" role="status" aria-live="polite">
+        <Loader2 className="animate-spin h-12 w-12 mx-auto text-primary" />
+        <p className="mt-4 text-sm font-bold uppercase tracking-widest text-muted-foreground">Loading sessions...</p>
+      </div>
+    );
   }
 
   return (
@@ -148,7 +153,7 @@ const Events: React.FC = () => {
           </div>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4" aria-busy={isLoading}>
           {isLoading ? (
             [...Array(3)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)
           ) : events?.length === 0 ? (

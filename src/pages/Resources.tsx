@@ -5,7 +5,7 @@ import { useSession } from "@/integrations/supabase/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Loader2, UploadCloud, LayoutGrid, ListFilter, Library as LibraryIcon, ChevronRight, Folder } from "lucide-react";
+import { Loader2, UploadCloud, LayoutGrid, ListFilter, Library as LibraryIcon, ChevronRight, Folder, AlertCircle, RefreshCw } from "lucide-react";
 import { showError, showSuccess } from "@/utils/toast";
 import { Skeleton } from "@/components/ui/skeleton";
 import ResourceCard from "@/components/ResourceCard";
@@ -27,6 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PdfListView from "@/components/resources/PdfListView";
 import BackButton from "@/components/ui/BackButton";
 import { Badge } from "@/components/ui/badge";
+import EmptyState from "@/components/ui/empty-state";
 
 type FilterType = 'all' | 'pdf' | 'audio' | 'link' | 'youtube' | 'lyrics';
 type SortBy = 'title' | 'created_at' | 'sort_order';
@@ -94,13 +95,13 @@ const Resources: React.FC = () => {
     return data || [];
   };
 
-  const { data: resources, isLoading: loadingResources } = useQuery<Resource[], Error, Resource[], ['resources', string | null, string]>({
+  const { data: resources, isLoading: loadingResources, isError: resourcesError, refetch: refetchResources } = useQuery<Resource[], Error, Resource[], ['resources', string | null, string]>({
     queryKey: ['resources', currentFolderId, debouncedSearchTerm],
     queryFn: ({ queryKey }) => fetchResources(queryKey[1], queryKey[2]),
     enabled: !loadingSession,
   });
 
-  const { data: allResourcesForLibrary, isLoading: loadingAllResources } = useQuery<Resource[], Error, Resource[], ['allResourcesForLibrary']>({
+  const { data: allResourcesForLibrary, isLoading: loadingAllResources, isError: allResourcesError, refetch: refetchAllResources } = useQuery<Resource[], Error, Resource[], ['allResourcesForLibrary']>({
     queryKey: ['allResourcesForLibrary'],
     queryFn: async () => {
       let query = supabase.from("resources").select("*").order("created_at", { ascending: false });
@@ -138,6 +139,7 @@ const Resources: React.FC = () => {
     if (folderId) setSearchParams({ folderId: folderId });
     else setSearchParams({});
     setSearchInput("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleResetFilters = () => {
@@ -293,7 +295,7 @@ const Resources: React.FC = () => {
         {isAdmin && sortBy === 'sort_order' ? (
           <SortableResourceList resources={res} isAdmin={isAdmin} currentFolderId={currentFolderId} onEdit={handleEditResource} onDelete={handleDeleteResource} onMove={handleMoveResource} />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
             {res.map(r => <ResourceCard key={r.id} resource={r} isAdmin={isAdmin} onEdit={handleEditResource} onDelete={handleDeleteResource} onMove={handleMoveResource} />)}
           </div>
         )}
@@ -365,8 +367,8 @@ const Resources: React.FC = () => {
             <ResourceControls 
               searchInput={searchInput} setSearchInput={setSearchInput} loadingResources={loadingResources}
               isAdmin={isAdmin} onAddFolder={() => setIsFolderDialogOpen(true)} onAddResource={() => setIsResourceDialogOpen(true)}
-              filterType={filterType} setFilterType={setFilterType} filterVoicePart={filterVoicePart} setFilterVoicePart={setFilterVoicePart}
-              sortBy={sortBy} setSortBy={setSortBy} sortOrder={sortOrder} setSortOrder={setSortOrder} voiceParts={voiceParts}
+              filterType={filterType} setFilterType={(value) => setFilterType(value as FilterType)} filterVoicePart={filterVoicePart} setFilterVoicePart={setFilterVoicePart}
+              sortBy={sortBy} setSortBy={(value) => setSortBy(value as SortBy)} sortOrder={sortOrder} setSortOrder={setSortOrder} voiceParts={voiceParts}
               onResetFilters={handleResetFilters}
             />
           </div>
@@ -381,50 +383,86 @@ const Resources: React.FC = () => {
               </div>
             )}
 
-            {currentSubFolders.length > 0 && (
-              <div className="space-y-2">
-                {currentSubFolders.map(f => (
-                  <button
-                    key={f.id}
-                    onClick={() => handleNavigate(f.id)}
-                    className="w-full flex items-center justify-between p-4 rounded-xl border border-border/50 bg-card hover:bg-muted/50 hover:border-primary/30 transition-all text-left"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                        <Folder className="h-5 w-5 text-primary" />
-                      </div>
-                      <div>
-                        <p className="font-bold">{f.name}</p>
-                        <p className="text-xs text-muted-foreground">{f.description || "View contents"}</p>
-                      </div>
-                    </div>
-                    <ChevronRight className="h-4 w-4 text-muted-foreground" />
-                  </button>
-                ))}
+            {loadingResources || loadingAllFolders ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-52 w-full rounded-[2rem]" />)}
               </div>
+            ) : resourcesError ? (
+              <div className="text-center py-16 px-6 bg-muted/20 rounded-[2rem] border border-dashed border-border/60">
+                <AlertCircle className="h-10 w-10 text-muted-foreground mx-auto mb-4 opacity-40" />
+                <p className="text-lg font-bold font-lora">The library didn't load just now.</p>
+                <p className="text-sm text-muted-foreground mt-1">Check your connection and have another go.</p>
+                <Button variant="outline" className="mt-5 rounded-xl font-bold" onClick={() => refetchResources()}>
+                  <RefreshCw className="mr-2 h-4 w-4" /> Try again
+                </Button>
+              </div>
+            ) : (
+              <>
+                {currentSubFolders.length > 0 && (
+                  <div className="space-y-2">
+                    {currentSubFolders.map(f => (
+                      <button
+                        key={f.id}
+                        onClick={() => handleNavigate(f.id)}
+                        className="w-full flex items-center justify-between p-4 rounded-xl border border-border/50 bg-card hover:bg-muted/50 hover:border-primary/30 transition-all text-left"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                            <Folder className="h-5 w-5 text-primary" />
+                          </div>
+                          <div>
+                            <p className="font-bold">{f.name}</p>
+                            <p className="text-xs text-muted-foreground">View contents</p>
+                          </div>
+                        </div>
+                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {currentSubFolders.length > 0 && Object.values(categorizedResources).some(a => a.length > 0) && <Separator className="opacity-50" />}
+
+                <div className="space-y-12 md:space-y-16">
+                  {renderResourceSection("Sheet Music (PDF)", categorizedResources.pdf)}
+                  {renderResourceSection("Lyrics (PDF/Text)", categorizedResources.lyrics)}
+                  {renderResourceSection("Audio Resources", categorizedResources.audio)}
+                  {renderResourceSection("YouTube Clips", categorizedResources.youtube)}
+                  {renderResourceSection("External Links", categorizedResources.links)}
+                </div>
+
+                {currentSubFolders.length === 0 && filteredAndSortedResources.length === 0 && (
+                  <EmptyState
+                    icon={<LibraryIcon className="h-7 w-7" />}
+                    title={debouncedSearchTerm ? "Nothing matches that search" : "This shelf is still empty"}
+                    description={debouncedSearchTerm
+                      ? "Try a shorter phrase or a different spelling, or clear the filters to see everything."
+                      : "Sheet music, lyrics and audio will appear here as they're added. Check back after your next session."}
+                    action={debouncedSearchTerm ? { label: "Clear search", onClick: () => setSearchInput("") } : undefined}
+                  />
+                )}
+              </>
             )}
-
-            {currentSubFolders.length > 0 && Object.values(categorizedResources).some(a => a.length > 0) && <Separator className="opacity-50" />}
-
-            <div className="space-y-16">
-              {renderResourceSection("Sheet Music (PDF)", categorizedResources.pdf)}
-              {renderResourceSection("Lyrics (PDF/Text)", categorizedResources.lyrics)}
-              {renderResourceSection("Audio Resources", categorizedResources.audio)}
-              {renderResourceSection("YouTube Clips", categorizedResources.youtube)}
-              {renderResourceSection("External Links", categorizedResources.links)}
-            </div>
           </div>
         </TabsContent>
 
         <TabsContent value="pdfs" className="space-y-8">
           <div className="flex flex-col gap-4">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4">
               <h2 className="text-2xl font-black font-lora">PDF Document Library</h2>
               <p className="text-sm font-medium text-muted-foreground">Showing all PDF resources across all folders.</p>
             </div>
             {loadingAllResources ? (
               <div className="space-y-4">
                 {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+              </div>
+            ) : allResourcesError ? (
+              <div className="text-center py-12 px-6 bg-muted/20 rounded-2xl border border-dashed border-border/60">
+                <AlertCircle className="h-8 w-8 text-muted-foreground mx-auto mb-3 opacity-40" />
+                <p className="text-sm font-bold font-lora">The PDF list didn't load just now.</p>
+                <Button variant="outline" size="sm" className="mt-4 rounded-lg font-bold" onClick={() => refetchAllResources()}>
+                  <RefreshCw className="mr-2 h-4 w-4" /> Try again
+                </Button>
               </div>
             ) : (
               <PdfListView 

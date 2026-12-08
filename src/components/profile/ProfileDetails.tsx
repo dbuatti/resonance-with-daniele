@@ -154,14 +154,14 @@ const ProfileDetails: React.FC = () => {
 
   return (
     <Card className="w-full max-w-2xl mx-auto soft-shadow border-none rounded-[2.5rem] overflow-hidden animate-fade-in-up">
-      <CardHeader className="text-center bg-muted/30 pb-12 border-b border-border/50">
-        <div className="relative inline-block mx-auto mb-8">
-          <Avatar className="w-40 h-40 border-4 border-background shadow-2xl">
+      <CardHeader className="text-center bg-muted/30 pb-8 md:pb-12 border-b border-border/50">
+        <div className="relative inline-block mx-auto mb-6 md:mb-8">
+          <Avatar className="w-28 h-28 md:w-40 md:h-40 border-4 border-background shadow-2xl">
             {displayAvatarUrl ? (
               <AvatarImage src={displayAvatarUrl} className="object-cover" />
             ) : (
               <AvatarFallback className="bg-primary text-primary-foreground">
-                <UserIcon className="h-20 w-20" />
+                <UserIcon className="h-14 w-14 md:h-20 md:w-20" />
               </AvatarFallback>
             )}
           </Avatar>
@@ -172,17 +172,17 @@ const ProfileDetails: React.FC = () => {
           )}
         </div>
         <CardTitle className="text-3xl md:text-4xl font-black font-lora tracking-tight">Personal Details</CardTitle>
-        <CardDescription className="text-lg font-medium text-muted-foreground mt-3">
+        <CardDescription className="text-base md:text-lg font-medium text-muted-foreground mt-3">
           Manage your identity within the Resonance community.
         </CardDescription>
       </CardHeader>
-      <CardContent className="p-10 md:p-16">
+      <CardContent className="p-6 md:p-12 lg:p-16">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-12">
-            <div className="grid gap-10">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8 md:space-y-12">
+            <div className="grid gap-6 md:gap-10">
               <div className="grid gap-4">
-                <Label className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Email Address</Label>
-                <Input value={user.email || ""} disabled className="h-14 bg-muted/50 font-bold rounded-2xl border-none text-lg" />
+                <Label className="text-[11px] font-black uppercase tracking-[0.3em] text-muted-foreground">Email Address</Label>
+                <Input value={user.email || ""} disabled className="h-12 md:h-14 bg-muted/50 font-bold rounded-2xl border-none text-base md:text-lg" />
                 <p className="text-[10px] text-muted-foreground italic font-bold uppercase tracking-widest">Your email is used for secure login and cannot be changed here.</p>
               </div>
               
@@ -192,7 +192,7 @@ const ProfileDetails: React.FC = () => {
                   name="first_name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">First Name</FormLabel>
+                      <FormLabel className="text-[11px] font-black uppercase tracking-[0.3em] text-muted-foreground">First Name</FormLabel>
                       <FormControl><Input {...field} disabled={isSavingProfile} className="h-14 rounded-2xl font-bold text-lg shadow-sm" /></FormControl>
                       <FormMessage />
                     </FormItem>
@@ -203,7 +203,7 @@ const ProfileDetails: React.FC = () => {
                   name="last_name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Last Name</FormLabel>
+                      <FormLabel className="text-[11px] font-black uppercase tracking-[0.3em] text-muted-foreground">Last Name</FormLabel>
                       <FormControl><Input {...field} disabled={isSavingProfile} className="h-14 rounded-2xl font-bold text-lg shadow-sm" /></FormControl>
                       <FormMessage />
                     </FormItem>
@@ -212,7 +212,7 @@ const ProfileDetails: React.FC = () => {
               </div>
 
               <div className="space-y-6">
-                <Label className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Profile Picture</Label>
+                <Label className="text-[11px] font-black uppercase tracking-[0.3em] text-muted-foreground">Profile Picture</Label>
                 <AvatarUpload
                   currentAvatarUrl={profile?.avatar_url || null}
                   onFileChange={handleAvatarFileChange}
@@ -227,7 +227,7 @@ const ProfileDetails: React.FC = () => {
                 name="voice_type"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">Your Voice Type(s)</FormLabel>
+                    <FormLabel className="text-[11px] font-black uppercase tracking-[0.3em] text-muted-foreground">Your Voice Type(s)</FormLabel>
                     <FormControl>
                       <div className="p-8 bg-muted/30 rounded-[2.5rem] border-2 border-dashed border-border/50 shadow-inner">
                         <VoiceTypeSelector value={field.value || []} onChange={field.onChange} disabled={isSavingProfile} />
@@ -240,11 +240,11 @@ const ProfileDetails: React.FC = () => {
             </div>
 
             <div className="pt-10 space-y-6">
-              <Button type="submit" className="w-full h-20 font-black text-2xl rounded-[2rem] shadow-2xl shadow-primary/20 hover-lift" disabled={isSavingProfile}>
+              <Button type="submit" className="w-full h-14 md:h-16 font-black text-lg md:text-xl rounded-2xl shadow-xl shadow-primary/20 hover-lift" disabled={isSavingProfile}>
                 {isSavingProfile ? (
-                  <><Loader2 className="mr-4 h-8 w-8 animate-spin" /> Saving Changes...</>
+                  <><Loader2 className="mr-3 h-5 w-5 md:h-6 md:w-6 animate-spin" /> Saving Changes...</>
                 ) : (
-                  <><Save className="mr-4 h-8 w-8" /> Save Profile</>
+                  <><Save className="mr-3 h-5 w-5 md:h-6 md:w-6" /> Save Profile</>
                 )}
               </Button>
               

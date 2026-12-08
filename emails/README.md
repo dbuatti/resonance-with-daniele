@@ -45,6 +45,12 @@ if the two ever disagree, Kit wins; copy changes back into Kit.
 7. Footer — Instagram / YouTube / Substack / Facebook, `{{ address }}`,
    `{{ unsubscribe_url }}` / `{{ subscriber_preferences_url }}`, © 2026
 
+## Humanitix attendee emails (service messages only)
+
+Humanitix first-name merge tag is `@FirstName` (not Kit's `{{ first_name }}`).
+Use it for day-before / logistics reminders to registered participants. Service
+messages only, never marketing.
+
 ## Kit merge tags used
 
 `{{ first_name }}`, `{{ address }}`, `{{ unsubscribe_url }}`,
