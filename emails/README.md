@@ -62,7 +62,7 @@ messages only, never marketing.
 - Custom backing tracks — https://pianobackings.danielebuatti.com/form-page
 - Live piano for your event — https://danielebuatti.com
 - The Audition Guidebook — https://theauditionguidebook.vercel.app
-- Community group — https://www.facebook.com/share/g/172Pdo3b1n/
+- Community group — https://www.facebook.com/groups/828921456594314/
 - Instagram — https://instagram.com/daniele.buatti
 - YouTube — https://youtube.com/danielebuatti
 - Substack — https://substack.com/@danielebuatti

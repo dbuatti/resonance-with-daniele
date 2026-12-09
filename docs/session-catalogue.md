@@ -15,7 +15,7 @@ Running log of every Resonance Pop-Up Choir session. Newest first.
 - **Date**: Sat 6 Mar 2027, 10am to 1pm AEDT
 - **Venue**: Armadale Baptist Church (Auditorium), availability confirmed by Kim Molineux on 9 Dec 2026, 2027 hire agreement filled, signed and sent to Kim 9 Dec 2026 (15:53, info@ thread), invoice pending
 - **Song**: TBC
-- **Tickets**: Humanitix draft created, slug resonance-choir-6-mar-2027, unpublished, generic copy until song chosen
+- **Tickets**: Humanitix draft created, slug resonance-choir-6-mar-2027, unpublished. Evergreen body applied 9 Dec, generic until song chosen
 - **Status**: Venue available. Next gates are Kim's invoice, song choice, ticket check, then publish after the February session announcement
 
 ## December 2026 - Somewhere Only We Know
@@ -27,7 +27,7 @@ Running log of every Resonance Pop-Up Choir session. Newest first.
 - **Budget**: $240.45 total (venue $96, sheet music $42.50, printing $47.10, marketing $30.58, refreshments $20, music $4.27)
 - **Promo pack**: 10 drafts written 27–29 Nov (Kit email, service email, sales emails, FB page post, FB group posts, FB stories, video brief, Heartbeats, promo plan). All sent by Daniele 4 Dec.
 - **Expenses**: 6 line items, Officeworks order 1834033615 (15 A3 booklets), Meta boost 19–23 Nov
-- **Status**: ✅ Promo sent. Session day is 5 Dec.
+- **Status**: ✅ Promo sent. Feedback campaign sent 9 Dec 2026 via Humanitix to 5 Dec ticket buyers
 - **Notes**: No tea provided (removed from all copy). Attendees may bring biscuits to share. Online hub has sheet music PDF.
 
 ### Promo assets
