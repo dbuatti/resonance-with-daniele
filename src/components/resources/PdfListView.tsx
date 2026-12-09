@@ -19,8 +19,8 @@ interface PdfListViewProps {
 type SortKey = 'title' | 'created_at' | 'file_size';
 
 const PdfListView: React.FC<PdfListViewProps> = ({ resources, folders, onDownload, onEdit }) => {
-  const [sortKey, setSortKey] = useState<SortKey>('created_at');
-  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const [sortKey, setSortKey] = useState<SortKey>('title');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
   const pdfs = useMemo(() => {
     return resources.filter(r => {
