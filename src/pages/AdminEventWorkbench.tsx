@@ -20,7 +20,6 @@ import TicketSalesLogger from "@/components/admin/TicketSalesLogger";
 import FlashSaleManager from "@/components/admin/FlashSaleManager";
 import MarketingOverview from "@/components/admin/MarketingOverview";
 import MarketingInsights from "@/components/admin/MarketingInsights";
-import TaskRolodex from "@/components/admin/TaskRolodex";
 import EmailMembersModal from "@/components/admin/EmailMembersModal";
 import BreakEvenIndicator from "@/components/admin/BreakEvenIndicator";
 import EventSwitcher from "@/components/admin/EventSwitcher";
@@ -30,7 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, LayoutDashboard, ListTodo, Megaphone, Users, DollarSign, MessageSquareQuote, Brain, Ticket, TrendingUp, Clock, ExternalLink, Send, Pencil, Check, X, Music, Camera } from "lucide-react";
+import { Loader2, LayoutDashboard, ListTodo, Megaphone, Users, DollarSign, MessageSquareQuote, Brain, Ticket, TrendingUp, Clock, ExternalLink, Send, Pencil, Check, X, Camera } from "lucide-react";
 import { format, differenceInDays, startOfDay, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
 import { showSuccess, showError } from "@/utils/toast";
@@ -236,7 +235,7 @@ const AdminEventWorkbench: React.FC = () => {
     return (
       <AdminWorkbenchShell
         title="Events"
-        description="Aggregated financial health, the task rolodex, and community trends across all sessions."
+        description="Aggregated financial health and community trends across all sessions."
         badge="All Events"
         toolbar={
           <div className="flex flex-col sm:flex-row gap-3 w-full sm:items-center justify-between">
@@ -245,13 +244,6 @@ const AdminEventWorkbench: React.FC = () => {
         }
       >
         <div className="space-y-10">
-          <section className="space-y-4">
-            <div className="flex items-center gap-2">
-              <MusicBadge /> <h2 className="text-lg font-black font-lora">Task Rolodex</h2>
-            </div>
-            <p className="text-sm text-muted-foreground font-medium">Your ever-evolving timeline across all upcoming concerts.</p>
-            <TaskRolodex />
-          </section>
           <section className="space-y-4">
             <div className="flex items-center gap-2"><TrendingUp className="h-5 w-5 text-primary" /> <h2 className="text-lg font-black font-lora">Financial Momentum</h2></div>
             <MarketingOverview eventId="all" />
@@ -500,9 +492,5 @@ const AdminEventWorkbench: React.FC = () => {
     </AdminWorkbenchShell>
   );
 };
-
-const MusicBadge: React.FC = () => (
-  <div className="p-2 bg-primary/10 rounded-lg"><Music className="h-4 w-4 text-primary" /></div>
-);
 
 export default AdminEventWorkbench;
