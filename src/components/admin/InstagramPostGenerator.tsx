@@ -29,15 +29,19 @@ export interface InstagramPostGeneratorProps {
   humanitixLink?: string | null;
 }
 
-const SIZE = 1080;
-const CENTER_X = SIZE / 2;
-const CONTENT_WIDTH = 900;
+const CANVAS_WIDTH = 1080;
+const CENTER_X = CANVAS_WIDTH / 2;
+const POST_SIZES = {
+  square: { width: 1080, height: 1080, label: "Square" },
+  portrait: { width: 1080, height: 1350, label: "Portrait" },
+} as const;
+type PostSize = keyof typeof POST_SIZES;
 const NAVY = "#00022D";
 const BRAND_PINK = "#DB4CA3";
 const LINK_PINK = "#B43C86";
 const PINK_WASH = "#FBF0F7";
 const SERIF = '"Playfair Display", Georgia, serif';
-const SANS = 'Inter, "Segoe UI", sans-serif';
+const SANS = 'Poppins, "Segoe UI", sans-serif';
 
 type EditableFields = {
   brandName: string;
@@ -189,7 +193,15 @@ type RuleBlock = {
   spaceBefore: number;
 };
 
-type Block = TextBlock | RuleBlock;
+type ImageBlock = {
+  kind: "image";
+  image: HTMLImageElement;
+  width: number;
+  height: number;
+  spaceBefore: number;
+};
+
+type Block = TextBlock | RuleBlock | ImageBlock;
 
 const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -204,6 +216,9 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
   );
   const [bgImage, setBgImage] = useState<HTMLImageElement | null>(null);
   const [bgFailed, setBgFailed] = useState(false);
+  const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
+  const [logoFailed, setLogoFailed] = useState(false);
+  const [postSize, setPostSize] = useState<PostSize>("square");
   const [fontsReady, setFontsReady] = useState(false);
 
   // Reset the editor when the selected event changes. Field edits made for one
@@ -236,15 +251,32 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     };
   }, []);
 
+  // Load the real brand lockup (transparent PNG, same origin). If it ever
+  // fails to load, the canvas falls back to typed brand text.
+  useEffect(() => {
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => {
+      if (!cancelled) setLogoImage(img);
+    };
+    img.onerror = () => {
+      if (!cancelled) setLogoFailed(true);
+    };
+    img.src = "/logo-lockup-dark.png";
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Wait for the webfonts so the canvas uses the same faces as the preview.
   useEffect(() => {
     let cancelled = false;
     const loads = [
       document.fonts.load('600 150px "Playfair Display"'),
       document.fonts.load('italic 600 80px "Playfair Display"'),
-      document.fonts.load('500 32px Inter'),
-      document.fonts.load('600 30px Inter'),
-      document.fonts.load('700 34px Inter'),
+      document.fonts.load('500 32px Poppins'),
+      document.fonts.load('600 30px Poppins'),
+      document.fonts.load('700 34px Poppins'),
     ];
     Promise.allSettled(loads).then(() => {
       if (!cancelled) setFontsReady(true);
@@ -269,55 +301,86 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
 
   const canExport = missingRequired.length === 0;
 
-  // Draw the square post. This same canvas is what gets downloaded.
+  // Draw the post. This same canvas is what gets downloaded.
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    ctx.clearRect(0, 0, SIZE, SIZE);
+    const canvasHeight = POST_SIZES[postSize].height;
+    const CONTENT_WIDTH = postSize === "portrait" ? 920 : 900;
 
-    // Background: centre-crop the wide cloud artwork to a square.
+    ctx.clearRect(0, 0, CANVAS_WIDTH, canvasHeight);
+
+    // Background: cover-crop the wide cloud artwork to the post shape.
     if (bgImage) {
-      const side = Math.min(bgImage.naturalWidth, bgImage.naturalHeight);
-      const sx = Math.max(0, (bgImage.naturalWidth - side) / 2);
-      const sy = Math.max(0, (bgImage.naturalHeight - side) / 2);
-      ctx.drawImage(bgImage, sx, sy, side, side, 0, 0, SIZE, SIZE);
+      const targetAspect = CANVAS_WIDTH / canvasHeight;
+      const sourceWidth = Math.min(
+        bgImage.naturalWidth,
+        bgImage.naturalHeight * targetAspect,
+      );
+      const sourceHeight = sourceWidth / targetAspect;
+      const sx = Math.max(0, (bgImage.naturalWidth - sourceWidth) / 2);
+      const sy = Math.max(0, (bgImage.naturalHeight - sourceHeight) / 2);
+      ctx.drawImage(
+        bgImage,
+        sx,
+        sy,
+        sourceWidth,
+        sourceHeight,
+        0,
+        0,
+        CANVAS_WIDTH,
+        canvasHeight,
+      );
     } else {
       ctx.fillStyle = PINK_WASH;
-      ctx.fillRect(0, 0, SIZE, SIZE);
+      ctx.fillRect(0, 0, CANVAS_WIDTH, canvasHeight);
     }
 
     // A gentle wash keeps the dark text readable over the busiest clouds.
     ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
-    ctx.fillRect(0, 0, SIZE, SIZE);
+    ctx.fillRect(0, 0, CANVAS_WIDTH, canvasHeight);
 
     const blocks: Block[] = [];
 
-    if (fields.brandName.trim()) {
+    if (logoImage) {
+      const logoWidth = postSize === "portrait" ? 880 : 850;
+      const logoHeight =
+        logoWidth * (logoImage.naturalHeight / logoImage.naturalWidth);
       blocks.push({
-        kind: "text",
-        lines: [fields.brandName.trim()],
-        font: `600 150px ${SERIF}`,
-        color: NAVY,
-        letterSpacing: "0px",
-        lineHeight: 150,
+        kind: "image",
+        image: logoImage,
+        width: logoWidth,
+        height: logoHeight,
         spaceBefore: 0,
       });
-    }
-
-    if (fields.brandLine.trim()) {
-      blocks.push({
-        kind: "text",
-        lines: [fields.brandLine.trim().toUpperCase()],
-        font: `600 30px ${SANS}`,
-        color: NAVY,
-        alpha: 0.82,
-        letterSpacing: "7px",
-        lineHeight: 40,
-        spaceBefore: 6,
-      });
+    } else if (logoFailed) {
+      // Fallback only, used if the logo file cannot be loaded.
+      if (fields.brandName.trim()) {
+        blocks.push({
+          kind: "text",
+          lines: [fields.brandName.trim()],
+          font: `600 150px ${SERIF}`,
+          color: NAVY,
+          letterSpacing: "0px",
+          lineHeight: 150,
+          spaceBefore: 0,
+        });
+      }
+      if (fields.brandLine.trim()) {
+        blocks.push({
+          kind: "text",
+          lines: [fields.brandLine.trim().toUpperCase()],
+          font: `600 30px ${SANS}`,
+          color: NAVY,
+          alpha: 0.82,
+          letterSpacing: "7px",
+          lineHeight: 40,
+          spaceBefore: 6,
+        });
+      }
     }
 
     blocks.push({ kind: "rule", width: 180, spaceBefore: 24 });
@@ -434,10 +497,15 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     }
 
     const totalHeight = blocks.reduce((sum, block) => {
-      const height = block.kind === "rule" ? 4 : block.lines.length * block.lineHeight;
+      const height =
+        block.kind === "rule"
+          ? 4
+          : block.kind === "image"
+            ? block.height
+            : block.lines.length * block.lineHeight;
       return sum + block.spaceBefore + height;
     }, 0);
-    let y = Math.max(48, (SIZE - totalHeight) / 2);
+    let y = Math.max(48, (canvasHeight - totalHeight) / 2);
 
     ctx.textAlign = "center";
     ctx.textBaseline = "top";
@@ -449,6 +517,22 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         ctx.fillStyle = BRAND_PINK;
         ctx.fillRect(CENTER_X - block.width / 2, y, block.width, 4);
         y += 4;
+        continue;
+      }
+      if (block.kind === "image") {
+        ctx.save();
+        ctx.shadowColor = "rgba(46, 32, 24, 0.35)";
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 6;
+        ctx.drawImage(
+          block.image,
+          CENTER_X - block.width / 2,
+          y,
+          block.width,
+          block.height,
+        );
+        ctx.restore();
+        y += block.height;
         continue;
       }
       ctx.font = block.font;
@@ -465,6 +549,9 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
   }, [
     fields,
     bgImage,
+    logoImage,
+    logoFailed,
+    postSize,
     showBooking,
     bookingDisplay,
     fontsReady,
@@ -516,7 +603,8 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = `${songSlug}-${dateSlug}.png`;
+      const sizeSuffix = postSize === "portrait" ? "-portrait" : "";
+      link.download = `${songSlug}-${dateSlug}${sizeSuffix}.png`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -528,22 +616,23 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
   return (
     <Section
       title="Instagram Post Generator"
-      description="A square post from this session's own details on the cloud artwork. Review the image and caption, then post when ready."
+      description="A post from this session's own details, with your Resonance logo on the cloud artwork. Review the image and caption, then post when ready."
       icon={<Camera className="h-4 w-4" />}
     >
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         <div className="space-y-3">
           <canvas
             ref={canvasRef}
-            width={SIZE}
-            height={SIZE}
+            width={POST_SIZES[postSize].width}
+            height={POST_SIZES[postSize].height}
             role="img"
-            aria-label={`Square Instagram preview for ${props.eventTitle}`}
+            aria-label={`${POST_SIZES[postSize].label} Instagram preview for ${props.eventTitle}`}
             className="w-full h-auto rounded-2xl border border-border/60 shadow-sm"
           />
           <p className="text-xs font-medium text-muted-foreground leading-relaxed">
-            1080 by 1080 PNG. Post on @daniele.buatti and invite
-            @resonance.choir.melb as collaborator.
+            {POST_SIZES[postSize].width} by {POST_SIZES[postSize].height} PNG.
+            Post on @daniele.buatti and invite @resonance.choir.melb as
+            collaborator.
           </p>
           {bgFailed && (
             <p className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
@@ -555,6 +644,28 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         </div>
 
         <div className="space-y-5">
+          <div className="space-y-1.5">
+            <Label className="font-bold">Post size</Label>
+            <div className="flex gap-2">
+              {(Object.keys(POST_SIZES) as PostSize[]).map((size) => (
+                <Button
+                  key={size}
+                  type="button"
+                  variant={postSize === size ? "default" : "outline"}
+                  aria-pressed={postSize === size}
+                  className="rounded-xl font-bold"
+                  onClick={() => setPostSize(size)}
+                >
+                  {POST_SIZES[size].label}
+                </Button>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground font-medium">
+              Your Resonance logo lockup sits at the top, exactly as designed.
+              Portrait suits the taller feed format.
+            </p>
+          </div>
+
           {missingRequired.length > 0 && (
             <div className="flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800">
               <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
@@ -574,27 +685,6 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
               </p>
             </div>
           )}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="ig-brand" className="font-bold">Brand name</Label>
-              <Input
-                id="ig-brand"
-                value={fields.brandName}
-                onChange={updateField("brandName")}
-                className="h-11 rounded-xl font-medium"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="ig-brandline" className="font-bold">Brand line</Label>
-              <Input
-                id="ig-brandline"
-                value={fields.brandLine}
-                onChange={updateField("brandLine")}
-                className="h-11 rounded-xl font-medium"
-              />
-            </div>
-          </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="ig-song" className="font-bold">Song</Label>
@@ -712,7 +802,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
             onClick={handleExport}
             disabled={!canExport}
           >
-            <Download className="h-4 w-4 mr-2" /> Download square PNG
+            <Download className="h-4 w-4 mr-2" /> Download PNG
           </Button>
         </div>
       </div>
