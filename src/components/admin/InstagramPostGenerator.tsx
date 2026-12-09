@@ -15,7 +15,14 @@ import {
   Link as LinkIcon,
   RefreshCw,
 } from "lucide-react";
-import { format, isValid, parseISO } from "date-fns";
+import {
+  differenceInDays,
+  format,
+  isValid,
+  parseISO,
+  startOfDay,
+  subDays,
+} from "date-fns";
 import Section from "@/components/ui/section";
 import { showError, showSuccess } from "@/utils/toast";
 
@@ -125,6 +132,19 @@ const DEFAULT_BRAND_NAME = "Resonance";
 const DEFAULT_BRAND_LINE = "Melbourne's conscious pop-up choir";
 // Footer line is hidden by default: empty means nothing prints on the image.
 const DEFAULT_TAGLINE = "";
+
+function sequenceDateForStep(
+  stepId: string,
+  eventDateIso?: string | null,
+): Date | null {
+  if (!eventDateIso) return null;
+  const eventDate = parseISO(eventDateIso);
+  if (!isValid(eventDate)) return null;
+  if (stepId === "announcement" || stepId === "reveal")
+    return subDays(eventDate, 21);
+  if (stepId === "song") return subDays(eventDate, 7);
+  return null;
+}
 
 function formatDateLine(isoDate?: string | null): string {
   if (!isoDate) return "";
@@ -1120,6 +1140,10 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
             const isDone = doneSteps.includes(step.id);
             const isActive =
               postLayout === step.layout && postSize === step.size;
+            const stepDate = sequenceDateForStep(step.id, props.eventDate);
+            const daysUntil = stepDate
+              ? differenceInDays(startOfDay(stepDate), startOfDay(new Date()))
+              : null;
             return (
               <div
                 key={step.id}
@@ -1148,6 +1172,18 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
                   </button>
                 </div>
                 <h5 className="font-black leading-tight">{step.title}</h5>
+                {stepDate && (
+                  <p className="text-xs font-black text-primary">
+                    {format(stepDate, "EEE d MMM yyyy")}
+                    {daysUntil === 0
+                      ? " · today"
+                      : daysUntil !== null && daysUntil > 0
+                        ? ` · in ${daysUntil} day${daysUntil === 1 ? "" : "s"}`
+                        : daysUntil !== null
+                          ? ` · ${-daysUntil} day${daysUntil === -1 ? "" : "s"} ago`
+                          : ""}
+                  </p>
+                )}
                 <p className="text-sm font-medium text-muted-foreground leading-relaxed">
                   {step.description}
                 </p>
