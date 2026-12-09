@@ -1,11 +1,15 @@
 -- Choir feedback: richer answers and optional contact details.
 --
--- Run this in the Supabase SQL editor for project xefifvztgeiuvzibiltj
--- before deploying the updated feedback form.
+-- APPLIED 9 Dec 2026 via the Supabase SQL editor (project
+-- xefifvztgeiuvzibiltj). It had been missed when the updated form shipped,
+-- so every submission failed with "Could not find the 'bring_friend' column
+-- of 'event_feedback' in the schema cache" (PGRST204). Verified after
+-- applying: a form-equivalent anonymous insert returns 201 and the new
+-- columns save correctly.
 --
--- No policy change needed: anonymous submissions already work in production
--- (checked 8 Dec 2026, an insert from the anon key reaches the foreign key
--- check, so RLS lets it through). Reading responses stays admin-only.
+-- No policy change needed: the INSERT policy "Users can insert their own
+-- feedback" allows user_id IS NULL for anonymous submitters, and the form
+-- does a plain insert with no returning clause. Reading stays admin-only.
 
 alter table public.event_feedback
   add column if not exists what_worked text[],
