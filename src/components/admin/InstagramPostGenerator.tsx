@@ -507,7 +507,6 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     return missing;
   }, [postLayout, fields.song, fields.dateLine, fields.venue]);
 
-  const canExport = missingRequired.length === 0;
 
   // Draw the post. This same canvas is what gets downloaded.
   useEffect(() => {
@@ -719,6 +718,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
 
     if (postLayout === "reveal") {
       const credit = parseSongCredit(fields.song);
+      const hasTitle = Boolean(credit.title);
 
       if (logoImage) {
         const markWidth = postSize === "banner" ? 520 : 400;
@@ -742,7 +742,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
           spaceBefore: 0,
         });
       }
-      blocks.push({
+      if (hasTitle) blocks.push({
         kind: "text",
         lines: ["THIS TIME WE'RE SINGING"],
         font: `600 30px ${SANS}`,
@@ -767,7 +767,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         revealLines = revealLines.slice(0, 3);
         revealLines[2] = `${revealLines[2].replace(/…$/, "")}…`;
       }
-      blocks.push({
+      if (hasTitle) blocks.push({
         kind: "text",
         lines: revealLines.length ? revealLines : [credit.title],
         font: `italic 600 ${revealSize}px ${SERIF}`,
@@ -780,7 +780,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
       const artistLine = `${credit.artist ? `${credit.artist} · ` : ""}IN FOUR-PART HARMONY`;
       ctx.font = `600 30px ${SANS}`;
       setLetterSpacing(ctx, "7px");
-      blocks.push({
+      if (hasTitle) blocks.push({
         kind: "text",
         lines: wrapText(ctx, artistLine.toUpperCase(), CONTENT_WIDTH),
         font: `600 30px ${SANS}`,
@@ -1076,12 +1076,6 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
   const handleExport = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (!canExport) {
-      showError(
-        `Add a ${missingRequired.join(", ")} before exporting. Nothing is invented for you.`,
-      );
-      return;
-    }
     canvas.toBlob((blob) => {
       if (!blob) {
         showError("Export failed. Please try again.");
@@ -1113,7 +1107,13 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      showSuccess("Instagram image downloaded. Review it before posting.");
+      if (missingRequired.length > 0) {
+        showSuccess(
+          `Downloaded with missing ${missingRequired.join(", ")}. Review before posting.`,
+        );
+      } else {
+        showSuccess("Instagram image downloaded. Review it before posting.");
+      }
     }, "image/png");
   };
 
@@ -1339,8 +1339,9 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
             <div className="flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800">
               <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
               <p className="text-sm font-medium leading-relaxed">
-                Add a {missingRequired.join(", ")} before exporting. These
-                lines come from this event, and nothing is invented for you.
+                Still missing: {missingRequired.join(", ")}. Those lines stay
+                blank on the image. Nothing is invented for you, and you can
+                still export.
               </p>
             </div>
           )}
@@ -1472,7 +1473,6 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
             type="button"
             className="w-full h-12 rounded-xl font-black shadow-sm"
             onClick={handleExport}
-            disabled={!canExport}
           >
             <Download className="h-4 w-4 mr-2" /> Download PNG
           </Button>
