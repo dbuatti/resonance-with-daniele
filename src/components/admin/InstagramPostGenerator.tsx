@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import {
   AlertTriangle,
   Camera,
+  Check,
   Copy,
   Download,
   Link as LinkIcon,
@@ -34,9 +35,76 @@ const POST_SIZES = {
   portrait: { width: 1080, height: 1350, label: "Portrait" },
   story: { width: 1080, height: 1920, label: "Story" },
   banner: { width: 1920, height: 900, label: "Banner" },
+  flyer: { width: 1240, height: 1748, label: "A6 flyer" },
 } as const;
 type PostSize = keyof typeof POST_SIZES;
 type PostLayout = "song" | "announcement" | "reveal" | "brand";
+
+const SEQUENCE_STEPS: {
+  id: string;
+  title: string;
+  when: string;
+  description: string;
+  layout: PostLayout;
+  size: PostSize;
+}[] = [
+  {
+    id: "announcement",
+    title: "Announcement",
+    when: "2 to 3 weeks out",
+    description: "Tickets live. Save the date, swipe for the song.",
+    layout: "announcement",
+    size: "square",
+  },
+  {
+    id: "reveal",
+    title: "Song reveal",
+    when: "Slide 2, or when chosen",
+    description: "Reveal the song. Early bird line at the bottom.",
+    layout: "reveal",
+    size: "portrait",
+  },
+  {
+    id: "song",
+    title: "Song post",
+    when: "About a week out",
+    description: "Full details: date, time, venue, booking link.",
+    layout: "song",
+    size: "square",
+  },
+  {
+    id: "banner",
+    title: "Logo banner",
+    when: "Any time",
+    description: "Just the lockup, for headers and wide placements.",
+    layout: "brand",
+    size: "banner",
+  },
+];
+
+function loadDoneSteps(eventId: string): string[] {
+  try {
+    const raw = localStorage.getItem(`resonance-post-sequence-${eventId}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((x): x is string => typeof x === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveDoneSteps(eventId: string, steps: string[]) {
+  try {
+    localStorage.setItem(
+      `resonance-post-sequence-${eventId}`,
+      JSON.stringify(steps),
+    );
+  } catch {
+    // Storage unavailable (private mode etc). Tracking is best-effort only.
+  }
+}
 const INK = "#2E2019";
 const LINK_PINK = "#B43C86";
 const PINK_WASH = "#FBF0F7";
@@ -55,7 +123,8 @@ type EditableFields = {
 
 const DEFAULT_BRAND_NAME = "Resonance";
 const DEFAULT_BRAND_LINE = "Melbourne's conscious pop-up choir";
-const DEFAULT_TAGLINE = "All are welcome";
+// Footer line is hidden by default: empty means nothing prints on the image.
+const DEFAULT_TAGLINE = "";
 
 function formatDateLine(isoDate?: string | null): string {
   if (!isoDate) return "";
@@ -268,9 +337,8 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
   const [fields, setFields] = useState<EditableFields>(() =>
     defaultsFromProps(props),
   );
-  const [showBooking, setShowBooking] = useState<boolean>(
-    Boolean(props.humanitixLink),
-  );
+  // Booking URL hidden by default: tick the box to print it on the image.
+  const [showBooking, setShowBooking] = useState<boolean>(false);
   const [caption, setCaption] = useState<string>(() =>
     buildCaption(defaultsFromProps(props), props.humanitixLink),
   );
@@ -280,6 +348,9 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
   const [logoFailed, setLogoFailed] = useState(false);
   const [postSize, setPostSize] = useState<PostSize>("square");
   const [postLayout, setPostLayout] = useState<PostLayout>("song");
+  const [doneSteps, setDoneSteps] = useState<string[]>(() =>
+    loadDoneSteps(props.eventId),
+  );
   const [revealLine, setRevealLine] = useState(
     "Just come and sing.",
   );
@@ -295,7 +366,8 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     const next = defaultsFromProps(props);
     setFields(next);
     setCaption(buildCaption(next, props.humanitixLink, postLayout));
-    setShowBooking(Boolean(props.humanitixLink));
+    setShowBooking(false);
+    setDoneSteps(loadDoneSteps(props.eventId));
     // props identity changes on each workbench render only through eventId guard
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.eventId]);
@@ -807,7 +879,11 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
       });
     }
 
-    if (postLayout === "song" && showBooking && bookingDisplay) {
+    if (
+      (postLayout === "song" || postLayout === "announcement") &&
+      showBooking &&
+      bookingDisplay
+    ) {
       let bookingSize = 28;
       for (let size = 28; size >= 18; size -= 2) {
         ctx.font = `600 ${size}px ${SANS}`;
@@ -918,6 +994,21 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     setCaption(buildCaption(fields, props.humanitixLink, layout));
   };
 
+  const handleApplySequenceStep = (step: (typeof SEQUENCE_STEPS)[number]) => {
+    setPostSize(step.size);
+    handleLayoutChange(step.layout);
+  };
+
+  const toggleDoneStep = (stepId: string) => {
+    setDoneSteps((prev) => {
+      const next = prev.includes(stepId)
+        ? prev.filter((id) => id !== stepId)
+        : [...prev, stepId];
+      saveDoneSteps(props.eventId, next);
+      return next;
+    });
+  };
+
   const handleExport = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -949,7 +1040,9 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
             ? "-story"
             : postSize === "banner"
               ? "-banner"
-              : "";
+              : postSize === "flyer"
+                ? "-a6"
+                : "";
       const layoutSuffix = postLayout === "brand" ? "-brand" : "";
       link.download = `${songSlug}-${dateSlug}${sizeSuffix}${layoutSuffix}.png`;
       document.body.appendChild(link);
@@ -966,6 +1059,69 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
       description="A post from this session's own details, with your Resonance logo on the cloud artwork. Review the image and caption, then post when ready."
       icon={<Camera className="h-4 w-4" />}
     >
+      <div className="mb-8 space-y-3">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h4 className="text-base font-black">Posting sequence</h4>
+          <p className="text-xs font-bold text-muted-foreground">
+            {doneSteps.length} of {SEQUENCE_STEPS.length} steps ticked off for
+            this session
+          </p>
+        </div>
+        <p className="text-sm font-medium text-muted-foreground">
+          Work through these in order. Tap Use to load a step in the
+          generator below, then tick it off once posted.
+        </p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+          {SEQUENCE_STEPS.map((step, index) => {
+            const isDone = doneSteps.includes(step.id);
+            const isActive =
+              postLayout === step.layout && postSize === step.size;
+            return (
+              <div
+                key={step.id}
+                className={`space-y-2 rounded-2xl border p-4 ${
+                  isDone
+                    ? "border-primary/40 bg-primary/5"
+                    : "border-border/60 bg-muted/20"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                    Step {index + 1} · {step.when}
+                  </p>
+                  <button
+                    type="button"
+                    aria-pressed={isDone}
+                    aria-label={`Tick off ${step.title}`}
+                    onClick={() => toggleDoneStep(step.id)}
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border ${
+                      isDone
+                        ? "border-primary bg-primary text-primary-foreground"
+                        : "border-border bg-background text-transparent hover:border-primary/50"
+                    }`}
+                  >
+                    <Check className="h-4 w-4" />
+                  </button>
+                </div>
+                <h5 className="font-black leading-tight">{step.title}</h5>
+                <p className="text-sm font-medium text-muted-foreground leading-relaxed">
+                  {step.description}
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={isActive ? "default" : "outline"}
+                  className="rounded-lg font-bold"
+                  onClick={() => handleApplySequenceStep(step)}
+                >
+                  {isActive ? "Loaded below" : "Use this layout"}
+                </Button>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
         <div className="space-y-3">
           <canvas
@@ -1173,26 +1329,29 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
               id="ig-tagline"
               value={fields.tagline}
               onChange={updateField("tagline")}
+              placeholder="Optional. Hidden on the image until you type something."
               className="h-11 rounded-xl font-medium"
             />
           </div>
 
-          <div className="flex items-center gap-2.5">
-            <Checkbox
-              id="ig-show-booking"
-              checked={showBooking}
-              onCheckedChange={(value) => setShowBooking(value === true)}
-              disabled={!bookingDisplay}
-            />
-            <Label htmlFor="ig-show-booking" className="font-bold">
-              Show booking link on the image
-              {bookingDisplay ? (
-                <span className="block text-xs font-medium text-muted-foreground break-all">
-                  {bookingDisplay}
-                </span>
-              ) : null}
-            </Label>
-          </div>
+          {(postLayout === "song" || postLayout === "announcement") && (
+            <div className="flex items-center gap-2.5">
+              <Checkbox
+                id="ig-show-booking"
+                checked={showBooking}
+                onCheckedChange={(value) => setShowBooking(value === true)}
+                disabled={!bookingDisplay}
+              />
+              <Label htmlFor="ig-show-booking" className="font-bold">
+                Show booking link on the image
+                {bookingDisplay ? (
+                  <span className="block text-xs font-medium text-muted-foreground break-all">
+                    {bookingDisplay}
+                  </span>
+                ) : null}
+              </Label>
+            </div>
+          )}
 
           <div className="space-y-1.5 pt-1 border-t border-border/50">
             <div className="flex items-center justify-between gap-3 pt-2">

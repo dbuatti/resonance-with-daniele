@@ -137,7 +137,7 @@ The admin workbench at `/admin/events/[id]` has these tabs:
 | Overview | Ticket count, revenue, net profit, break-even, copy tools, Humanitix link |
 | Preparation | Event prep checklist |
 | Marketing | Execution checklist, FB groups tracker, 10 People Rule outreach |
-| Instagram | Post generator with Resonance logo lockup on the cloud artwork, square portrait story or banner, Song post Song reveal Announcement or Logo only layout (song, date, time, venue, booking link) with caption draft and PNG export. Posting order guide: `public/post-sequence-poster.png` |
+| Instagram | Post generator with Resonance logo lockup on the cloud artwork, square portrait story banner or A6 flyer, Song post Song reveal Announcement or Logo only layout (song, date, time, venue, booking link) with caption draft and PNG export, booking link and footer hidden by default. Posting order guide: `public/post-sequence-poster.png` |
 | Attendees | Order list from Humanitix |
 | Finance | Ticket sales logger, expense logger, flash sale manager |
 | Feedback | Event feedback responses |
