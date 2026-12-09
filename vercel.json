@@ -6,7 +6,7 @@
       "destination": "/api/next"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|assets/|images/|fonts/|.*\\.[a-zA-Z0-9]+$).*)",
       "destination": "/index.html"
     }
   ],

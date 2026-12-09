@@ -4,6 +4,20 @@ Running log of every Resonance Pop-Up Choir session. Newest first.
 
 ---
 
+## February 2027 - Song tbc
+- **Date**: Sat 6 Feb 2027, 10am to 1pm AEDT
+- **Venue**: Armadale Baptist Church (Auditorium), availability confirmed by Kim Molineux on 9 Dec 2026, 2027 hire agreement filled 9 Dec (draft in Downloads, signature pending)
+- **Song**: TBC. Shortlist recommendation is the Over the Rainbow / What a Wonderful World medley, confirmation pending
+- **Tickets**: Published 9 Dec 2026, https://events.humanitix.com/resonance-choir-6-feb-2027, generic copy until song chosen
+- **Status**: Published. Duo ticket added and FAQ song line fixed 9 Dec. Site admin event created 9 Dec, song and venue fields pending. Next gates are signing hire agreement and song choice
+
+## March 2027 - Song tbc
+- **Date**: Sat 6 Mar 2027, 10am to 1pm AEDT
+- **Venue**: Armadale Baptist Church (Auditorium), availability confirmed by Kim Molineux on 9 Dec 2026, 2027 hire agreement filled 9 Dec (draft in Downloads, signature pending)
+- **Song**: TBC
+- **Tickets**: Humanitix draft created, slug resonance-choir-6-mar-2027, unpublished, generic copy until song chosen
+- **Status**: Venue available. Next gates are signing hire agreement, song choice, ticket check, then publish after the February session announcement
+
 ## December 2026 — Somewhere Only We Know
 - **Date**: Sat 5 Dec 2026, 10am–1pm AEDT
 - **Venue**: Armadale Baptist Church (Auditorium), 88 Kooyong Rd, Armadale VIC 3143
