@@ -1,0 +1,723 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  AlertTriangle,
+  Camera,
+  Copy,
+  Download,
+  Link as LinkIcon,
+  RefreshCw,
+} from "lucide-react";
+import { format, isValid, parseISO } from "date-fns";
+import Section from "@/components/ui/section";
+import { showError, showSuccess } from "@/utils/toast";
+
+export interface InstagramPostGeneratorProps {
+  eventId: string;
+  eventTitle: string;
+  eventDate?: string | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  location?: string | null;
+  mainSong?: string | null;
+  humanitixLink?: string | null;
+}
+
+const SIZE = 1080;
+const CENTER_X = SIZE / 2;
+const CONTENT_WIDTH = 900;
+const NAVY = "#00022D";
+const BRAND_PINK = "#DB4CA3";
+const LINK_PINK = "#B43C86";
+const PINK_WASH = "#FBF0F7";
+const SERIF = '"Playfair Display", Georgia, serif';
+const SANS = 'Inter, "Segoe UI", sans-serif';
+
+type EditableFields = {
+  brandName: string;
+  brandLine: string;
+  song: string;
+  dateLine: string;
+  timeLine: string;
+  venue: string;
+  tagline: string;
+};
+
+const DEFAULT_BRAND_NAME = "Resonance";
+const DEFAULT_BRAND_LINE = "Melbourne's conscious pop-up choir";
+const DEFAULT_TAGLINE = "No experience needed · No music reading required";
+
+function formatDateLine(isoDate?: string | null): string {
+  if (!isoDate) return "";
+  const parsed = parseISO(isoDate);
+  if (!isValid(parsed)) return "";
+  return format(parsed, "EEEE d MMMM yyyy");
+}
+
+function buildTimeLine(start?: string | null, end?: string | null): string {
+  const startClean = start?.trim() || "";
+  const endClean = end?.trim() || "";
+  if (startClean && endClean) return `${startClean} to ${endClean}`;
+  return startClean || endClean;
+}
+
+function stripScheme(url?: string | null): string {
+  if (!url) return "";
+  return url.trim().replace(/^https?:\/\//i, "").replace(/\/+$/, "");
+}
+
+function songHashtag(song: string): string {
+  const core = song.split("(")[0] || "";
+  const words = core
+    .split(/[^a-zA-Z0-9]+/)
+    .filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+  const joined = words.join("");
+  return joined.length >= 4 ? `#${joined}` : "";
+}
+
+function buildCaption(fields: EditableFields, bookingUrl?: string | null): string {
+  const song = fields.song.trim();
+  const dateLine = fields.dateLine.trim();
+  const timeLine = fields.timeLine.trim();
+  const venue = fields.venue.trim();
+  const link = bookingUrl?.trim() || "";
+
+  const intro = song
+    ? `Our next song is ${song}. 🎶`
+    : "Our next session is coming up. 🎶";
+
+  let joinLine = "Join us";
+  if (dateLine) joinLine += ` on ${dateLine}`;
+  if (timeLine) joinLine += `${dateLine ? "," : ""} ${timeLine}`;
+  if (venue) joinLine += ` at ${venue}`;
+  joinLine += ".";
+
+  const hashtags = [
+    "#ResonanceChoir",
+    "#PopUpChoir",
+    "#MelbourneChoir",
+    "#MelbourneSingers",
+    "#CommunityChoir",
+    "#SingTogether",
+    "#MelbourneEvents",
+  ];
+  if (/armadale/i.test(venue)) hashtags.push("#Armadale", "#Stonnington");
+  const songTag = songHashtag(song);
+  if (songTag) hashtags.push(songTag);
+
+  const bookingLine = link
+    ? `Book your spot: ${link}`
+    : "Bookings are open via the link in bio.";
+
+  return [
+    intro,
+    "",
+    joinLine,
+    "",
+    "No experience needed and no music reading required. We learn in four part harmony together, at the piano, on the day.",
+    "",
+    "Come as you are. All are welcome.",
+    "",
+    bookingLine,
+    "",
+    hashtags.join(" "),
+  ].join("\n");
+}
+
+function defaultsFromProps(props: InstagramPostGeneratorProps): EditableFields {
+  return {
+    brandName: DEFAULT_BRAND_NAME,
+    brandLine: DEFAULT_BRAND_LINE,
+    song: props.mainSong?.trim() || "",
+    dateLine: formatDateLine(props.eventDate),
+    timeLine: buildTimeLine(props.startTime, props.endTime),
+    venue: props.location?.trim() || "",
+    tagline: DEFAULT_TAGLINE,
+  };
+}
+
+function wrapText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number,
+): string[] {
+  const lines: string[] = [];
+  for (const paragraph of text.split("\n")) {
+    const words = paragraph.trim().split(/\s+/).filter(Boolean);
+    if (words.length === 0) continue;
+    let current = "";
+    for (const word of words) {
+      const test = current ? `${current} ${word}` : word;
+      if (ctx.measureText(test).width <= maxWidth || !current) {
+        current = test;
+      } else {
+        lines.push(current);
+        current = word;
+      }
+    }
+    if (current) lines.push(current);
+  }
+  return lines;
+}
+
+function setLetterSpacing(ctx: CanvasRenderingContext2D, value: string) {
+  const target = ctx as unknown as { letterSpacing?: string };
+  if ("letterSpacing" in target) target.letterSpacing = value;
+}
+
+type TextBlock = {
+  kind: "text";
+  lines: string[];
+  font: string;
+  color: string;
+  alpha?: number;
+  letterSpacing?: string;
+  lineHeight: number;
+  spaceBefore: number;
+};
+
+type RuleBlock = {
+  kind: "rule";
+  width: number;
+  spaceBefore: number;
+};
+
+type Block = TextBlock | RuleBlock;
+
+const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [fields, setFields] = useState<EditableFields>(() =>
+    defaultsFromProps(props),
+  );
+  const [showBooking, setShowBooking] = useState<boolean>(
+    Boolean(props.humanitixLink),
+  );
+  const [caption, setCaption] = useState<string>(() =>
+    buildCaption(defaultsFromProps(props), props.humanitixLink),
+  );
+  const [bgImage, setBgImage] = useState<HTMLImageElement | null>(null);
+  const [bgFailed, setBgFailed] = useState(false);
+  const [fontsReady, setFontsReady] = useState(false);
+
+  // Reset the editor when the selected event changes. Field edits made for one
+  // event must never leak into the next one.
+  const lastEventIdRef = useRef(props.eventId);
+  useEffect(() => {
+    if (lastEventIdRef.current === props.eventId) return;
+    lastEventIdRef.current = props.eventId;
+    const next = defaultsFromProps(props);
+    setFields(next);
+    setCaption(buildCaption(next, props.humanitixLink));
+    setShowBooking(Boolean(props.humanitixLink));
+    // props identity changes on each workbench render only through eventId guard
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.eventId]);
+
+  // Load the clean cloud artwork once (same origin, so the canvas can export).
+  useEffect(() => {
+    let cancelled = false;
+    const img = new Image();
+    img.onload = () => {
+      if (!cancelled) setBgImage(img);
+    };
+    img.onerror = () => {
+      if (!cancelled) setBgFailed(true);
+    };
+    img.src = "/texture-bg.png";
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Wait for the webfonts so the canvas uses the same faces as the preview.
+  useEffect(() => {
+    let cancelled = false;
+    const loads = [
+      document.fonts.load('600 150px "Playfair Display"'),
+      document.fonts.load('italic 600 80px "Playfair Display"'),
+      document.fonts.load('500 32px Inter'),
+      document.fonts.load('600 30px Inter'),
+      document.fonts.load('700 34px Inter'),
+    ];
+    Promise.allSettled(loads).then(() => {
+      if (!cancelled) setFontsReady(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const bookingDisplay = useMemo(
+    () => stripScheme(props.humanitixLink),
+    [props.humanitixLink],
+  );
+
+  const missingRequired = useMemo(() => {
+    const missing: string[] = [];
+    if (!fields.song.trim()) missing.push("song");
+    if (!fields.dateLine.trim()) missing.push("date");
+    if (!fields.venue.trim()) missing.push("venue");
+    return missing;
+  }, [fields.song, fields.dateLine, fields.venue]);
+
+  const canExport = missingRequired.length === 0;
+
+  // Draw the square post. This same canvas is what gets downloaded.
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.clearRect(0, 0, SIZE, SIZE);
+
+    // Background: centre-crop the wide cloud artwork to a square.
+    if (bgImage) {
+      const side = Math.min(bgImage.naturalWidth, bgImage.naturalHeight);
+      const sx = Math.max(0, (bgImage.naturalWidth - side) / 2);
+      const sy = Math.max(0, (bgImage.naturalHeight - side) / 2);
+      ctx.drawImage(bgImage, sx, sy, side, side, 0, 0, SIZE, SIZE);
+    } else {
+      ctx.fillStyle = PINK_WASH;
+      ctx.fillRect(0, 0, SIZE, SIZE);
+    }
+
+    // A gentle wash keeps the dark text readable over the busiest clouds.
+    ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+    ctx.fillRect(0, 0, SIZE, SIZE);
+
+    const blocks: Block[] = [];
+
+    if (fields.brandName.trim()) {
+      blocks.push({
+        kind: "text",
+        lines: [fields.brandName.trim()],
+        font: `600 150px ${SERIF}`,
+        color: NAVY,
+        letterSpacing: "0px",
+        lineHeight: 150,
+        spaceBefore: 0,
+      });
+    }
+
+    if (fields.brandLine.trim()) {
+      blocks.push({
+        kind: "text",
+        lines: [fields.brandLine.trim().toUpperCase()],
+        font: `600 30px ${SANS}`,
+        color: NAVY,
+        alpha: 0.82,
+        letterSpacing: "7px",
+        lineHeight: 40,
+        spaceBefore: 6,
+      });
+    }
+
+    blocks.push({ kind: "rule", width: 180, spaceBefore: 24 });
+
+    if (fields.song.trim()) {
+      blocks.push({
+        kind: "text",
+        lines: ["WE ARE SINGING"],
+        font: `600 28px ${SANS}`,
+        color: LINK_PINK,
+        letterSpacing: "8px",
+        lineHeight: 38,
+        spaceBefore: 30,
+      });
+
+      let songSize = 42;
+      let songLines: string[] = [];
+      for (const size of [96, 88, 80, 72, 64, 56, 48, 42]) {
+        ctx.font = `italic 600 ${size}px ${SERIF}`;
+        setLetterSpacing(ctx, "0px");
+        const wrapped = wrapText(ctx, fields.song.trim(), CONTENT_WIDTH);
+        songSize = size;
+        songLines = wrapped;
+        if (wrapped.length <= 3) break;
+      }
+      if (songLines.length > 4) {
+        songLines = songLines.slice(0, 4);
+        songLines[3] = `${songLines[3].replace(/…$/, "")}…`;
+      }
+
+      blocks.push({
+        kind: "text",
+        lines: songLines,
+        font: `italic 600 ${songSize}px ${SERIF}`,
+        color: NAVY,
+        letterSpacing: "0px",
+        lineHeight: Math.round(songSize * 1.08),
+        spaceBefore: 8,
+      });
+    }
+
+    const datePart = fields.dateLine.trim().toUpperCase();
+    const timePart = fields.timeLine.trim().toUpperCase();
+    const dateTimeText = [datePart, timePart].filter(Boolean).join(" · ");
+    if (dateTimeText) {
+      ctx.font = `700 34px ${SANS}`;
+      setLetterSpacing(ctx, "1px");
+      // Keep date and time together on one line when they fit. When they do
+      // not, put the time on its own line rather than orphaning a fragment.
+      const detailLines =
+        ctx.measureText(dateTimeText).width <= CONTENT_WIDTH
+          ? [dateTimeText]
+          : [
+              ...wrapText(ctx, datePart, CONTENT_WIDTH),
+              ...wrapText(ctx, timePart, CONTENT_WIDTH),
+            ].filter(Boolean);
+      blocks.push({
+        kind: "text",
+        lines: detailLines,
+        font: `700 34px ${SANS}`,
+        color: NAVY,
+        letterSpacing: "1px",
+        lineHeight: 44,
+        spaceBefore: 34,
+      });
+    }
+
+    if (fields.venue.trim()) {
+      ctx.font = `500 32px ${SANS}`;
+      setLetterSpacing(ctx, "0px");
+      blocks.push({
+        kind: "text",
+        lines: wrapText(ctx, fields.venue.trim(), CONTENT_WIDTH),
+        font: `500 32px ${SANS}`,
+        color: NAVY,
+        alpha: 0.78,
+        letterSpacing: "0px",
+        lineHeight: 42,
+        spaceBefore: 8,
+      });
+    }
+
+    if (fields.tagline.trim()) {
+      ctx.font = `600 30px ${SANS}`;
+      setLetterSpacing(ctx, "0px");
+      blocks.push({
+        kind: "text",
+        lines: wrapText(ctx, fields.tagline.trim(), CONTENT_WIDTH),
+        font: `600 30px ${SANS}`,
+        color: NAVY,
+        letterSpacing: "0px",
+        lineHeight: 40,
+        spaceBefore: 30,
+      });
+    }
+
+    if (showBooking && bookingDisplay) {
+      let bookingSize = 28;
+      for (let size = 28; size >= 18; size -= 2) {
+        ctx.font = `600 ${size}px ${SANS}`;
+        setLetterSpacing(ctx, "0px");
+        bookingSize = size;
+        if (ctx.measureText(bookingDisplay).width <= CONTENT_WIDTH) break;
+      }
+      blocks.push({
+        kind: "text",
+        lines: [bookingDisplay],
+        font: `600 ${bookingSize}px ${SANS}`,
+        color: LINK_PINK,
+        letterSpacing: "0px",
+        lineHeight: bookingSize + 8,
+        spaceBefore: 14,
+      });
+    }
+
+    const totalHeight = blocks.reduce((sum, block) => {
+      const height = block.kind === "rule" ? 4 : block.lines.length * block.lineHeight;
+      return sum + block.spaceBefore + height;
+    }, 0);
+    let y = Math.max(48, (SIZE - totalHeight) / 2);
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+
+    for (const block of blocks) {
+      y += block.spaceBefore;
+      if (block.kind === "rule") {
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = BRAND_PINK;
+        ctx.fillRect(CENTER_X - block.width / 2, y, block.width, 4);
+        y += 4;
+        continue;
+      }
+      ctx.font = block.font;
+      ctx.fillStyle = block.color;
+      ctx.globalAlpha = block.alpha ?? 1;
+      setLetterSpacing(ctx, block.letterSpacing || "0px");
+      for (const line of block.lines) {
+        ctx.fillText(line, CENTER_X, y);
+        y += block.lineHeight;
+      }
+      ctx.globalAlpha = 1;
+    }
+    setLetterSpacing(ctx, "0px");
+  }, [
+    fields,
+    bgImage,
+    showBooking,
+    bookingDisplay,
+    fontsReady,
+  ]);
+
+  const updateField = (key: keyof EditableFields) => (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => setFields((prev) => ({ ...prev, [key]: e.target.value }));
+
+  const handleCopyCaption = async () => {
+    if (!caption.trim()) {
+      showError("Nothing to copy for the caption.");
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(caption);
+      showSuccess("Caption copied to clipboard.");
+    } catch {
+      showError("Copy failed. Check browser permissions.");
+    }
+  };
+
+  const handleRegenerateCaption = () => {
+    setCaption(buildCaption(fields, props.humanitixLink));
+    showSuccess("Caption rebuilt from the fields above.");
+  };
+
+  const handleExport = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (!canExport) {
+      showError(
+        `Add a ${missingRequired.join(", ")} before exporting. Nothing is invented for you.`,
+      );
+      return;
+    }
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        showError("Export failed. Please try again.");
+        return;
+      }
+      const songSlug =
+        fields.song
+          .split("(")[0]
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "") || "resonance";
+      const dateSlug = props.eventDate || "session";
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${songSlug}-${dateSlug}.png`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      showSuccess("Instagram image downloaded. Review it before posting.");
+    }, "image/png");
+  };
+
+  return (
+    <Section
+      title="Instagram Post Generator"
+      description="A square post from this session's own details on the cloud artwork. Review the image and caption, then post when ready."
+      icon={<Camera className="h-4 w-4" />}
+    >
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        <div className="space-y-3">
+          <canvas
+            ref={canvasRef}
+            width={SIZE}
+            height={SIZE}
+            role="img"
+            aria-label={`Square Instagram preview for ${props.eventTitle}`}
+            className="w-full h-auto rounded-2xl border border-border/60 shadow-sm"
+          />
+          <p className="text-xs font-medium text-muted-foreground leading-relaxed">
+            1080 by 1080 PNG. Post on @daniele.buatti and invite
+            @resonance.choir.melb as collaborator.
+          </p>
+          {bgFailed && (
+            <p className="text-xs font-medium text-amber-700 bg-amber-50 border border-amber-200 rounded-xl px-3 py-2">
+              The cloud artwork could not be loaded, so the preview is showing
+              a plain pink wash. Check the connection and reload before
+              exporting.
+            </p>
+          )}
+        </div>
+
+        <div className="space-y-5">
+          {missingRequired.length > 0 && (
+            <div className="flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800">
+              <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
+              <p className="text-sm font-medium leading-relaxed">
+                Add a {missingRequired.join(", ")} before exporting. These
+                lines come from this event, and nothing is invented for you.
+              </p>
+            </div>
+          )}
+
+          {!props.humanitixLink && (
+            <div className="flex gap-2.5 rounded-xl border border-border/60 bg-muted/30 px-4 py-3 text-muted-foreground">
+              <LinkIcon className="h-4 w-4 mt-0.5 shrink-0" />
+              <p className="text-sm font-medium leading-relaxed">
+                No booking link is saved on this event yet, so the image will
+                not show a booking URL.
+              </p>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="ig-brand" className="font-bold">Brand name</Label>
+              <Input
+                id="ig-brand"
+                value={fields.brandName}
+                onChange={updateField("brandName")}
+                className="h-11 rounded-xl font-medium"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="ig-brandline" className="font-bold">Brand line</Label>
+              <Input
+                id="ig-brandline"
+                value={fields.brandLine}
+                onChange={updateField("brandLine")}
+                className="h-11 rounded-xl font-medium"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="ig-song" className="font-bold">Song</Label>
+            <Textarea
+              id="ig-song"
+              value={fields.song}
+              onChange={updateField("song")}
+              placeholder="No song saved on this event yet. Type one to add it here."
+              className="min-h-[76px] rounded-xl font-medium resize-y"
+            />
+            <p className="text-xs text-muted-foreground font-medium">
+              Pulled from this event's song field. Edit freely before exporting.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="ig-date" className="font-bold">Date</Label>
+              <Input
+                id="ig-date"
+                value={fields.dateLine}
+                onChange={updateField("dateLine")}
+                placeholder="Add the date"
+                className="h-11 rounded-xl font-medium"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="ig-time" className="font-bold">Time (optional)</Label>
+              <Input
+                id="ig-time"
+                value={fields.timeLine}
+                onChange={updateField("timeLine")}
+                placeholder="No time saved on this event"
+                className="h-11 rounded-xl font-medium"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="ig-venue" className="font-bold">Venue</Label>
+            <Input
+              id="ig-venue"
+              value={fields.venue}
+              onChange={updateField("venue")}
+              placeholder="No venue saved on this event yet. Type one to add it here."
+              className="h-11 rounded-xl font-medium"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="ig-tagline" className="font-bold">Footer line</Label>
+            <Input
+              id="ig-tagline"
+              value={fields.tagline}
+              onChange={updateField("tagline")}
+              className="h-11 rounded-xl font-medium"
+            />
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <Checkbox
+              id="ig-show-booking"
+              checked={showBooking}
+              onCheckedChange={(value) => setShowBooking(value === true)}
+              disabled={!bookingDisplay}
+            />
+            <Label htmlFor="ig-show-booking" className="font-bold">
+              Show booking link on the image
+              {bookingDisplay ? (
+                <span className="block text-xs font-medium text-muted-foreground break-all">
+                  {bookingDisplay}
+                </span>
+              ) : null}
+            </Label>
+          </div>
+
+          <div className="space-y-1.5 pt-1 border-t border-border/50">
+            <div className="flex items-center justify-between gap-3 pt-2">
+              <Label htmlFor="ig-caption" className="font-bold">Caption draft</Label>
+              <div className="flex gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="rounded-lg font-bold"
+                  onClick={handleRegenerateCaption}
+                >
+                  <RefreshCw className="h-3.5 w-3.5 mr-1.5" /> Rebuild
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="rounded-lg font-bold"
+                  onClick={handleCopyCaption}
+                >
+                  <Copy className="h-3.5 w-3.5 mr-1.5" /> Copy caption
+                </Button>
+              </div>
+            </div>
+            <Textarea
+              id="ig-caption"
+              value={caption}
+              onChange={(e) => setCaption(e.target.value)}
+              className="min-h-[300px] rounded-xl font-medium resize-y leading-relaxed"
+            />
+            <p className="text-xs text-muted-foreground font-medium">
+              Draft only. Nothing is posted or scheduled by this tool.
+            </p>
+          </div>
+
+          <Button
+            type="button"
+            className="w-full h-12 rounded-xl font-black shadow-sm"
+            onClick={handleExport}
+            disabled={!canExport}
+          >
+            <Download className="h-4 w-4 mr-2" /> Download square PNG
+          </Button>
+        </div>
+      </div>
+    </Section>
+  );
+};
+
+export default InstagramPostGenerator;

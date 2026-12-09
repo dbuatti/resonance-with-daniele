@@ -14,6 +14,7 @@ import OutreachTracker from "@/components/admin/OutreachTracker";
 import FacebookGroupTracker from "@/components/admin/FacebookGroupTracker";
 import EventOrderList from "@/components/admin/EventOrderList";
 import EventCopyTools from "@/components/admin/EventCopyTools";
+import InstagramPostGenerator from "@/components/admin/InstagramPostGenerator";
 import ExpenseLogger from "@/components/admin/ExpenseLogger";
 import TicketSalesLogger from "@/components/admin/TicketSalesLogger";
 import FlashSaleManager from "@/components/admin/FlashSaleManager";
@@ -29,13 +30,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { Loader2, LayoutDashboard, ListTodo, Megaphone, Users, DollarSign, MessageSquareQuote, Brain, Ticket, TrendingUp, Clock, ExternalLink, Send, Pencil, Check, X, Music } from "lucide-react";
+import { Loader2, LayoutDashboard, ListTodo, Megaphone, Users, DollarSign, MessageSquareQuote, Brain, Ticket, TrendingUp, Clock, ExternalLink, Send, Pencil, Check, X, Music, Camera } from "lucide-react";
 import { format, differenceInDays, startOfDay, parseISO } from "date-fns";
 import { cn } from "@/lib/utils";
 import { showSuccess, showError } from "@/utils/toast";
 import Section from "@/components/ui/section";
-import OverflowMenu from "@/components/ui/overflow-menu";
 import EmptyState from "@/components/ui/empty-state";
+
+interface WorkbenchEvent {
+  id: string;
+  title: string;
+  date: string;
+  start_time?: string | null;
+  end_time?: string | null;
+  location?: string | null;
+  main_song?: string | null;
+  humanitix_link?: string | null;
+}
 
 const AdminEventWorkbench: React.FC = () => {
   const { id } = useParams<{ id?: string }>();
@@ -52,19 +63,27 @@ const AdminEventWorkbench: React.FC = () => {
   const [isEditingHumanitix, setIsEditingHumanitix] = useState(false);
   const [humanitixInput, setHumanitixInput] = useState("");
 
-  const { data: events, isLoading: loadingEvents } = useQuery({
+  const { data: events, isLoading: loadingEvents } = useQuery<WorkbenchEvent[]>({
     queryKey: ["allEventsForWorkbench"],
     queryFn: async () => {
-      const { data, error } = await supabase
+      const extended = await supabase
+        .from("events")
+        .select("id, title, date, start_time, end_time, location, main_song, humanitix_link")
+        .order("date", { ascending: false });
+      if (!extended.error) {
+        return (extended.data || []) as unknown as WorkbenchEvent[];
+      }
+      // Fall back to the original columns if the wider select is unavailable.
+      const basic = await supabase
         .from("events")
         .select("id, title, date, humanitix_link")
         .order("date", { ascending: false });
-      if (error) throw error;
-      return data || [];
+      if (basic.error) throw basic.error;
+      return (basic.data || []) as unknown as WorkbenchEvent[];
     },
   });
 
-  const selectedEvent = useMemo(() => events?.find((e) => e.id === id) || null, [events, id]) as (typeof events extends (infer T)[] | undefined ? (T & { humanitix_link?: string | null }) | null : null);
+  const selectedEvent = useMemo(() => events?.find((e) => e.id === id) || null, [events, id]);
 
   const { data: stats } = useQuery({
     queryKey: ["eventWorkbenchStats", id],
@@ -276,10 +295,11 @@ const AdminEventWorkbench: React.FC = () => {
       }
     >
       <Tabs value={activeTab} onValueChange={setTab} className="space-y-8">
-        <TabsList className="bg-muted/50 p-1.5 rounded-2xl h-auto w-full grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1">
+        <TabsList className="bg-muted/50 p-1.5 rounded-2xl h-auto w-full grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-1">
           <TabsTrigger value="overview" className="rounded-xl font-bold data-[state=active]:bg-background data-[state=active]:shadow-sm h-11"><LayoutDashboard className="h-4 w-4 mr-2 shrink-0" /> Overview</TabsTrigger>
           <TabsTrigger value="preparation" className="rounded-xl font-bold data-[state=active]:bg-background data-[state=active]:shadow-sm h-11"><ListTodo className="h-4 w-4 mr-2 shrink-0" /> Preparation</TabsTrigger>
           <TabsTrigger value="marketing" className="rounded-xl font-bold data-[state=active]:bg-background data-[state=active]:shadow-sm h-11"><Megaphone className="h-4 w-4 mr-2 shrink-0" /> Marketing</TabsTrigger>
+          <TabsTrigger value="post" className="rounded-xl font-bold data-[state=active]:bg-background data-[state=active]:shadow-sm h-11"><Camera className="h-4 w-4 mr-2 shrink-0" /> Instagram</TabsTrigger>
           <TabsTrigger value="attendees" className="rounded-xl font-bold data-[state=active]:bg-background data-[state=active]:shadow-sm h-11"><Users className="h-4 w-4 mr-2 shrink-0" /> Attendees</TabsTrigger>
           <TabsTrigger value="finance" className="rounded-xl font-bold data-[state=active]:bg-background data-[state=active]:shadow-sm h-11"><DollarSign className="h-4 w-4 mr-2 shrink-0" /> Finance</TabsTrigger>
           <TabsTrigger value="feedback" className="rounded-xl font-bold data-[state=active]:bg-background data-[state=active]:shadow-sm h-11"><MessageSquareQuote className="h-4 w-4 mr-2 shrink-0" /> Feedback</TabsTrigger>
@@ -308,24 +328,22 @@ const AdminEventWorkbench: React.FC = () => {
             </Card>
           </div>
           <BreakEvenIndicator financials={stats} />
-          <EventCopyTools eventId={selectedEvent.id} eventTitle={selectedEvent.title} eventDate={eventDateFormatted} humanitixLink={selectedEvent.humanitix_link} postText={postText} />
+          <EventCopyTools eventId={selectedEvent.id} eventTitle={selectedEvent.title} eventDate={eventDateFormatted} humanitixLink={selectedEvent.humanitix_link} postText={postText} mainSong={selectedEvent.main_song} />
           <Section
             title="Links & Tools"
-            description="Your booking page and go-to tools — always one click away."
+            description="Your booking page and go-to tools, always one click away."
             icon={<ExternalLink className="h-4 w-4" />}
-            menu={
-              <OverflowMenu
-                label="Reference link"
-                triggerLabel="Link actions"
-                actions={[
-                  {
-                    label: selectedEvent.humanitix_link ? "Edit Humanitix link" : "Add Humanitix link",
-                    icon: <Pencil className="h-4 w-4" />,
-                    onSelect: () => setIsEditingHumanitix(true),
-                  },
-                ]}
-              />
-            }
+            menu={{
+              label: "Reference link",
+              triggerLabel: "Link actions",
+              actions: [
+                {
+                  label: selectedEvent.humanitix_link ? "Edit Humanitix link" : "Add Humanitix link",
+                  icon: <Pencil className="h-4 w-4" />,
+                  onSelect: () => setIsEditingHumanitix(true),
+                },
+              ],
+            }}
           >
             <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -420,6 +438,19 @@ const AdminEventWorkbench: React.FC = () => {
               </section>
             </div>
           </div>
+        </TabsContent>
+
+        <TabsContent value="post">
+          <InstagramPostGenerator
+            eventId={selectedEvent.id}
+            eventTitle={selectedEvent.title}
+            eventDate={selectedEvent.date}
+            startTime={selectedEvent.start_time}
+            endTime={selectedEvent.end_time}
+            location={selectedEvent.location}
+            mainSong={selectedEvent.main_song}
+            humanitixLink={selectedEvent.humanitix_link}
+          />
         </TabsContent>
 
         <TabsContent value="attendees" className="space-y-8">

@@ -14,6 +14,7 @@ interface EventCopyToolsProps {
   eventDate?: string;
   humanitixLink?: string | null;
   postText?: string;
+  mainSong?: string | null;
 }
 
 const EventCopyTools: React.FC<EventCopyToolsProps> = ({
@@ -22,6 +23,7 @@ const EventCopyTools: React.FC<EventCopyToolsProps> = ({
   eventDate,
   humanitixLink,
   postText,
+  mainSong,
 }) => {
   const { data: orders } = useQuery({
     queryKey: ["eventOrders", eventId],
@@ -44,9 +46,31 @@ const EventCopyTools: React.FC<EventCopyToolsProps> = ({
     return unique.join(", ");
   }, [orders]);
 
-  const songRevealCaption = `Song reveal 🎶\n\nThis month at Resonance we're singing "What Was I Made For?" (Billie Eilish) and "The Parting Glass" (Wailin' Jennys).\n\nNo auditions, no experience needed — just show up and sing together in a room full of warm voices.\n\n${eventDate ? `📅 ${eventDate}\n` : ""}Grab your spot: ${humanitixLink || "https://events.humanitix.com/resonance-choir"}\n\n#ResonanceChoir #PopUpChoir #MelbourneSingers`;
+  // Built from this event's own fields only. No song names or links are
+  // hardcoded, and lines are omitted when the event has no value for them.
+  let songCore = mainSong?.trim() || "";
+  for (const separator of [
+    ` ${String.fromCharCode(8211)} `,
+    ` ${String.fromCharCode(8212)} `,
+    " - ",
+  ]) {
+    const separatorIndex = songCore.indexOf(separator);
+    if (separatorIndex >= 0) {
+      songCore = songCore.slice(0, separatorIndex).trim();
+    }
+  }
+  const songRevealCaption = [
+    "Our next song 🎶",
+    ...(songCore ? ["", `We're singing ${songCore}.`] : []),
+    "",
+    "No experience needed and no music reading required. Just show up and sing together in a room full of warm voices.",
+    ...(eventDate ? ["", `📅 ${eventDate}`] : []),
+    ...(humanitixLink ? [`Grab your spot: ${humanitixLink.trim()}`] : []),
+    "",
+    "#ResonanceChoir #PopUpChoir #MelbourneChoir #MelbourneSingers #CommunityChoir #SingTogether",
+  ].join("\n");
 
-  const flashSaleEmail = `Subject: A little thank-you (15% off this session)\n\nHi friend,\n\nAs a thank-you for being part of the Resonance community, here's 15% off tickets to our next session${eventTitle ? ` — ${eventTitle}` : ""}.\n\nUse code RESONANCE15 at checkout: ${humanitixLink || "https://events.humanitix.com/resonance-choir"}\n\nSee you in the room,\nDaniele`;
+  const flashSaleEmail = `Subject: A little thank-you (15% off this session)\n\nHi friend,\n\nAs a thank-you for being part of the Resonance community, here's 15% off tickets to our next session${eventTitle ? ` (${eventTitle})` : ""}.\n\nUse code RESONANCE15 at checkout: ${humanitixLink || "https://events.humanitix.com/resonance-choir"}\n\nSee you in the room,\nDaniele`;
 
   const copy = async (text: string, label: string) => {
     if (!text) {
@@ -57,7 +81,7 @@ const EventCopyTools: React.FC<EventCopyToolsProps> = ({
       await navigator.clipboard.writeText(text);
       showSuccess(`${label} copied to clipboard.`);
     } catch {
-      showError("Copy failed — check browser permissions.");
+      showError("Copy failed. Check browser permissions.");
     }
   };
 

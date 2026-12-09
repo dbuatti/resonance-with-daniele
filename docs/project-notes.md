@@ -6,6 +6,7 @@
 - **Catalogue**: `docs/session-catalogue.md` — running log of every session
 - **Email templates**: `emails/README.md` + `emails/master-template.html`
 - **Promo drafts**: `~/Projects/daniele buatti/drafts/choir-*.md`
+- **Instagram post generator**: Instagram tab in the admin workbench per event (`src/components/admin/InstagramPostGenerator.tsx`). Pulls song, date, time, venue and Humanitix link from the event onto the clean cloud artwork (`public/texture-bg.png`), exports a 1080 by 1080 PNG plus a caption draft. All text is editable, missing fields are flagged and never invented. Draft only, Daniele posts manually.
 
 ## Resonance Pop-Up Choir: Somewhere Only We Know (Dec 5, 2026)
 
@@ -93,4 +94,4 @@
 
 ---
 
-*Last updated: 2026-12-04*
+*Last updated: 2026-12-09*

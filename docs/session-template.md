@@ -116,6 +116,7 @@ Work through these in order. Each has a draft in `~/Projects/daniele buatti/draf
 ## 5. Social Media Rules
 
 - **Instagram**: Post on `@daniele.buatti`, invite `@resonance.choir.melb` as collaborator
+- **Feed posts**: Generate with the admin Instagram tab (cloud artwork, square PNG export, caption draft). Review before posting, nothing is published by the tool
 - **Facebook**: Post on Daniele page + Resonance Choir page (`profile.php?id=61583841098904`)
 - **Never** tag `@resonance.with.daniele` (that's body work, not choir)
 - **Never** co-mingle the two Resonance accounts on one post
@@ -135,6 +136,7 @@ The admin workbench at `/admin/events/[id]` has these tabs:
 | Overview | Ticket count, revenue, net profit, break-even, copy tools, Humanitix link |
 | Preparation | Event prep checklist |
 | Marketing | Execution checklist, FB groups tracker, 10 People Rule outreach |
+| Instagram | Square post generator on the cloud artwork (song, date, time, venue, booking link) with caption draft and PNG export |
 | Attendees | Order list from Humanitix |
 | Finance | Ticket sales logger, expense logger, flash sale manager |
 | Feedback | Event feedback responses |
