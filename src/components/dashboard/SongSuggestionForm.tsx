@@ -37,9 +37,10 @@ type SongSuggestionFormData = z.infer<typeof songSuggestionSchema>;
 
 interface SongSuggestionFormProps {
   onSuggestionAdded?: () => void;
+  inDialog?: boolean;
 }
 
-const SongSuggestionForm: React.FC<SongSuggestionFormProps> = ({ onSuggestionAdded }) => {
+const SongSuggestionForm: React.FC<SongSuggestionFormProps> = ({ onSuggestionAdded, inDialog }) => {
   const { user, loading: loadingSession } = useSession();
   const queryClient = useQueryClient();
   const [isSubmittedSuccessfully, setIsSubmittedSuccessfully] = useState(false);
@@ -124,10 +125,10 @@ const SongSuggestionForm: React.FC<SongSuggestionFormProps> = ({ onSuggestionAdd
   }
 
   return (
-    <Card className="p-4 md:p-6 shadow-sm rounded-2xl bg-muted/50">
+    <Card className={inDialog ? "border-none shadow-none bg-transparent p-6" : "p-4 md:p-6 shadow-sm rounded-2xl bg-muted/50"}>
       <CardHeader className="p-0 mb-4">
-        <CardTitle className="text-lg font-lora flex items-center gap-2">
-          <Music className="h-5 w-5 text-primary" /> Suggest a Song
+        <CardTitle className="text-xl font-lora flex items-center gap-2">
+          <Music className="h-5 w-5 text-primary" /> Suggest a song
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
@@ -205,7 +206,7 @@ const SongSuggestionForm: React.FC<SongSuggestionFormProps> = ({ onSuggestionAdd
             <Button 
               type="submit" 
               size="sm"
-              className={cn("w-full transition-all duration-300 font-bold h-10 rounded-xl", isSubmittedSuccessfully && "bg-green-600 hover:bg-green-700")}
+              className={cn("w-full transition-all duration-300 font-bold h-11 rounded-full shadow-md", isSubmittedSuccessfully && "bg-green-600 hover:bg-green-700")}
               disabled={form.formState.isSubmitting || isSubmittedSuccessfully}
             >
               {isSubmittedSuccessfully ? (
