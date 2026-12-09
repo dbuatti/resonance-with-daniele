@@ -6,7 +6,7 @@
 - **Catalogue**: `docs/session-catalogue.md` — running log of every session
 - **Email templates**: `emails/README.md` + `emails/master-template.html`
 - **Promo drafts**: `~/Projects/daniele buatti/drafts/choir-*.md`
-- **Instagram post generator**: Instagram tab in the admin workbench per event (`src/components/admin/InstagramPostGenerator.tsx`). Uses the transparent Resonance lockup (`public/logo-lockup-dark.png`, Playfair Display plus Poppins as in the Canva design; white version in `public/logo-lockup-white.png`) on the clean cloud artwork (`public/texture-bg.png`). Pulls song, date, time, venue and Humanitix link from the event, exports square (1080 by 1080), portrait (1080 by 1350) or story (1080 by 1920) PNG in a Song post or minimal Announcement layout, plus a caption draft to match. All text is editable, missing fields are flagged and never invented. Draft only, Daniele posts manually.
+- **Instagram post generator**: Instagram tab in the admin workbench per event (`src/components/admin/InstagramPostGenerator.tsx`). Uses the transparent Resonance lockup (`public/logo-lockup-dark.png`, Playfair Display plus Poppins as in the Canva design; white version in `public/logo-lockup-white.png`) on the clean cloud artwork (`public/texture-bg.png`). Pulls song, date, time, venue and Humanitix link from the event, exports square (1080 by 1080), portrait (1080 by 1350), story (1080 by 1920) or banner (1920 by 900) PNG in a Song post, Song reveal or minimal Announcement layout, plus a caption draft to match. Layouts use the dark ink and spaced capitals from Daniele's Canva posters. All text is editable, missing fields are flagged and never invented. Draft only, Daniele posts manually.
 
 ## Resonance Pop-Up Choir: Somewhere Only We Know (Dec 5, 2026)
 

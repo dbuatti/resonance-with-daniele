@@ -441,15 +441,16 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         kind: "text",
         lines: ["WE ARE SINGING"],
         font: `600 28px ${SANS}`,
-        color: LINK_PINK,
+        color: INK,
+        alpha: 0.85,
         letterSpacing: "8px",
         lineHeight: 38,
-        spaceBefore: 30,
+        spaceBefore: 40,
       });
 
       let songSize = 42;
       let songLines: string[] = [];
-      for (const size of [96, 88, 80, 72, 64, 56, 48, 42]) {
+      for (const size of [88, 80, 72, 64, 56, 48, 42]) {
         ctx.font = `italic 600 ${size}px ${SERIF}`;
         setLetterSpacing(ctx, "0px");
         const wrapped = wrapText(ctx, fields.song.trim(), CONTENT_WIDTH);
@@ -468,17 +469,155 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         font: `italic 600 ${songSize}px ${SERIF}`,
         color: INK,
         letterSpacing: "0px",
-        lineHeight: Math.round(songSize * 1.08),
-        spaceBefore: 8,
+        lineHeight: Math.round(songSize * 1.12),
+        spaceBefore: 16,
       });
     }
 
     const datePart = fields.dateLine.trim().toUpperCase();
     const timePart = fields.timeLine.trim().toUpperCase();
     const dateTimeText = [datePart, timePart].filter(Boolean).join(" · ");
-    if (dateTimeText) {
-      ctx.font = `700 34px ${SANS}`;
-      setLetterSpacing(ctx, "1px");
+
+    if (postLayout === "reveal") {
+      const credit = parseSongCredit(fields.song);
+      blocks.push({
+        kind: "text",
+        lines: ["THIS TIME WE'RE SINGING"],
+        font: `600 30px ${SANS}`,
+        color: INK,
+        alpha: 0.85,
+        letterSpacing: "10px",
+        lineHeight: 40,
+        spaceBefore: 0,
+      });
+
+      let revealSize = 44;
+      let revealLines: string[] = [];
+      for (const size of [122, 112, 102, 92, 84, 76, 68, 60, 52, 44]) {
+        ctx.font = `italic 600 ${size}px ${SERIF}`;
+        setLetterSpacing(ctx, "0px");
+        const wrapped = wrapText(ctx, credit.title, CONTENT_WIDTH);
+        revealSize = size;
+        revealLines = wrapped;
+        if (wrapped.length <= 3) break;
+      }
+      if (revealLines.length > 3) {
+        revealLines = revealLines.slice(0, 3);
+        revealLines[2] = `${revealLines[2].replace(/…$/, "")}…`;
+      }
+      blocks.push({
+        kind: "text",
+        lines: revealLines.length ? revealLines : [credit.title],
+        font: `italic 600 ${revealSize}px ${SERIF}`,
+        color: INK,
+        letterSpacing: "0px",
+        lineHeight: Math.round(revealSize * 1.1),
+        spaceBefore: 28,
+      });
+
+      const artistLine = `${credit.artist ? `${credit.artist} · ` : ""}IN FOUR-PART HARMONY`;
+      ctx.font = `600 30px ${SANS}`;
+      setLetterSpacing(ctx, "7px");
+      blocks.push({
+        kind: "text",
+        lines: wrapText(ctx, artistLine.toUpperCase(), CONTENT_WIDTH),
+        font: `600 30px ${SANS}`,
+        color: INK,
+        alpha: 0.85,
+        letterSpacing: "7px",
+        lineHeight: 42,
+        spaceBefore: 30,
+      });
+
+      blocks.push({
+        kind: "rule",
+        width: 430,
+        height: 2,
+        color: INK,
+        alpha: 0.5,
+        spaceBefore: 36,
+      });
+
+      if (revealLine.trim()) {
+        ctx.font = `italic 500 46px ${SERIF}`;
+        setLetterSpacing(ctx, "0px");
+        blocks.push({
+          kind: "text",
+          lines: wrapText(ctx, revealLine.trim(), CONTENT_WIDTH),
+          font: `italic 500 46px ${SERIF}`,
+          color: INK,
+          letterSpacing: "0px",
+          lineHeight: 58,
+          spaceBefore: 40,
+        });
+      }
+
+      if (bottomLine.trim()) {
+        ctx.font = `600 28px ${SANS}`;
+        setLetterSpacing(ctx, "7px");
+        blocks.push({
+          kind: "text",
+          lines: wrapText(ctx, bottomLine.trim().toUpperCase(), CONTENT_WIDTH),
+          font: `600 28px ${SANS}`,
+          color: INK,
+          alpha: 0.8,
+          letterSpacing: "7px",
+          lineHeight: 38,
+          spaceBefore: 72,
+        });
+      }
+    }
+
+    if (postLayout === "announcement") {
+      if (datePart) {
+        ctx.font = `600 40px ${SANS}`;
+        setLetterSpacing(ctx, "7px");
+        blocks.push({
+          kind: "text",
+          lines: wrapText(ctx, datePart, CONTENT_WIDTH),
+          font: `600 40px ${SANS}`,
+          color: INK,
+          letterSpacing: "7px",
+          lineHeight: 54,
+          spaceBefore: 44,
+        });
+      }
+      const timeVenue = [timePart, fields.venue.trim().toUpperCase()]
+        .filter(Boolean)
+        .join(" · ");
+      if (timeVenue) {
+        ctx.font = `600 29px ${SANS}`;
+        setLetterSpacing(ctx, "5px");
+        blocks.push({
+          kind: "text",
+          lines: wrapText(ctx, timeVenue, CONTENT_WIDTH),
+          font: `600 29px ${SANS}`,
+          color: INK,
+          alpha: 0.88,
+          letterSpacing: "5px",
+          lineHeight: 42,
+          spaceBefore: 22,
+        });
+      }
+      if (fields.tagline.trim()) {
+        ctx.font = `600 24px ${SANS}`;
+        setLetterSpacing(ctx, "5px");
+        blocks.push({
+          kind: "text",
+          lines: wrapText(ctx, fields.tagline.trim().toUpperCase(), CONTENT_WIDTH),
+          font: `600 24px ${SANS}`,
+          color: INK,
+          alpha: 0.72,
+          letterSpacing: "5px",
+          lineHeight: 34,
+          spaceBefore: 58,
+        });
+      }
+    }
+
+    if (postLayout === "song" && dateTimeText) {
+      ctx.font = `700 32px ${SANS}`;
+      setLetterSpacing(ctx, "3px");
       // Keep date and time together on one line when they fit. When they do
       // not, put the time on its own line rather than orphaning a fragment.
       const detailLines =
@@ -491,44 +630,44 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
       blocks.push({
         kind: "text",
         lines: detailLines,
-        font: `700 34px ${SANS}`,
+        font: `700 32px ${SANS}`,
         color: INK,
-        letterSpacing: "1px",
-        lineHeight: 44,
-        spaceBefore: 34,
+        letterSpacing: "3px",
+        lineHeight: 42,
+        spaceBefore: 48,
       });
     }
 
-    if (fields.venue.trim()) {
-      ctx.font = `500 32px ${SANS}`;
-      setLetterSpacing(ctx, "0px");
+    if (postLayout === "song" && fields.venue.trim()) {
+      ctx.font = `600 28px ${SANS}`;
+      setLetterSpacing(ctx, "3px");
       blocks.push({
         kind: "text",
-        lines: wrapText(ctx, fields.venue.trim(), CONTENT_WIDTH),
-        font: `500 32px ${SANS}`,
+        lines: wrapText(ctx, fields.venue.trim().toUpperCase(), CONTENT_WIDTH),
+        font: `600 28px ${SANS}`,
         color: INK,
-        alpha: 0.78,
-        letterSpacing: "0px",
-        lineHeight: 42,
-        spaceBefore: 8,
+        alpha: 0.82,
+        letterSpacing: "3px",
+        lineHeight: 40,
+        spaceBefore: 14,
       });
     }
 
-    if (fields.tagline.trim()) {
-      ctx.font = `600 30px ${SANS}`;
+    if (postLayout === "song" && fields.tagline.trim()) {
+      ctx.font = `600 29px ${SANS}`;
       setLetterSpacing(ctx, "0px");
       blocks.push({
         kind: "text",
         lines: wrapText(ctx, fields.tagline.trim(), CONTENT_WIDTH),
-        font: `600 30px ${SANS}`,
+        font: `600 29px ${SANS}`,
         color: INK,
         letterSpacing: "0px",
         lineHeight: 40,
-        spaceBefore: 30,
+        spaceBefore: 42,
       });
     }
 
-    if (showBooking && bookingDisplay) {
+    if (postLayout === "song" && showBooking && bookingDisplay) {
       let bookingSize = 28;
       for (let size = 28; size >= 18; size -= 2) {
         ctx.font = `600 ${size}px ${SANS}`;
@@ -543,14 +682,14 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         color: LINK_PINK,
         letterSpacing: "0px",
         lineHeight: bookingSize + 8,
-        spaceBefore: 14,
+        spaceBefore: 20,
       });
     }
 
     const totalHeight = blocks.reduce((sum, block) => {
       const height =
         block.kind === "rule"
-          ? 4
+          ? block.height
           : block.kind === "image"
             ? block.height
             : block.lines.length * block.lineHeight;
@@ -564,10 +703,11 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     for (const block of blocks) {
       y += block.spaceBefore;
       if (block.kind === "rule") {
+        ctx.globalAlpha = block.alpha;
+        ctx.fillStyle = block.color;
+        ctx.fillRect(centerX - block.width / 2, y, block.width, block.height);
         ctx.globalAlpha = 1;
-        ctx.fillStyle = BRAND_PINK;
-        ctx.fillRect(centerX - block.width / 2, y, block.width, 4);
-        y += 4;
+        y += block.height;
         continue;
       }
       if (block.kind === "image") {
@@ -604,6 +744,8 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     logoFailed,
     postSize,
     postLayout,
+    revealLine,
+    bottomLine,
     showBooking,
     bookingDisplay,
     fontsReady,
@@ -665,7 +807,9 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
           ? "-portrait"
           : postSize === "story"
             ? "-story"
-            : "";
+            : postSize === "banner"
+              ? "-banner"
+              : "";
       link.download = `${songSlug}-${dateSlug}${sizeSuffix}.png`;
       document.body.appendChild(link);
       link.click();
@@ -714,7 +858,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         <div className="space-y-5">
           <div className="space-y-1.5">
             <Label className="font-bold">Post size</Label>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {(Object.keys(POST_SIZES) as PostSize[]).map((size) => (
                 <Button
                   key={size}
@@ -737,7 +881,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
 
           <div className="space-y-1.5">
             <Label className="font-bold">Layout</Label>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 type="button"
                 variant={postLayout === "song" ? "default" : "outline"}
@@ -746,6 +890,15 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
                 onClick={() => handleLayoutChange("song")}
               >
                 Song post
+              </Button>
+              <Button
+                type="button"
+                variant={postLayout === "reveal" ? "default" : "outline"}
+                aria-pressed={postLayout === "reveal"}
+                className="rounded-xl font-bold"
+                onClick={() => handleLayoutChange("reveal")}
+              >
+                Song reveal
               </Button>
               <Button
                 type="button"
@@ -758,10 +911,42 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
               </Button>
             </div>
             <p className="text-xs text-muted-foreground font-medium">
-              Song post shows the song title. Announcement is the minimal
-              version: logo, date, venue and booking only.
+              Song post shows logo, song and details. Song reveal is the
+              minimal song announcement. Announcement is logo, date and
+              venue only.
             </p>
           </div>
+
+          {postLayout === "reveal" && (
+            <>
+              <div className="space-y-1.5">
+                <Label htmlFor="ig-reveal-line" className="font-bold">
+                  Reveal line
+                </Label>
+                <Input
+                  id="ig-reveal-line"
+                  value={revealLine}
+                  onChange={(e) => setRevealLine(e.target.value)}
+                  className="h-11 rounded-xl font-medium"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="ig-bottom-line" className="font-bold">
+                  Bottom line
+                </Label>
+                <Input
+                  id="ig-bottom-line"
+                  value={bottomLine}
+                  onChange={(e) => setBottomLine(e.target.value)}
+                  className="h-11 rounded-xl font-medium"
+                />
+                <p className="text-xs text-muted-foreground font-medium">
+                  Shown in spaced capitals at the bottom. Add a price detail
+                  only if you type it yourself.
+                </p>
+              </div>
+            </>
+          )}
 
           {missingRequired.length > 0 && (
             <div className="flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-800">
