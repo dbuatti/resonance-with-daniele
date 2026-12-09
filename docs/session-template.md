@@ -40,14 +40,15 @@ Break-even: $[total] / $[ticket price] = [N] tickets
 
 ### Venue booking
 
-- **Contact**: Kim Molineux, office@armadalebaptist.org
-- **Room**: Auditorium (not the Hall)
-- **Rate**: $32/hour, 3-hour minimum = $96
-- **Bond**: $200 (carries over between bookings, refunded at end if no damage)
+- **Contact**: Kim Molineux, office@armadalebaptist.org (email thread now on info@danielebuatti.com; earlier hires used daniele.buatti@gmail.com)
+- **Room**: Auditorium (not the Hall). On the hire form there is no Auditorium tick box: tick Sanctuary and write AUDITORIUM beside it
+- **Rate**: $32/hour community, 3 hours = $96 per session, confirmed on invoice INV-1941 for 5 Dec 2026. Caution: March 2026 was quoted $42/hour ($126), so always verify the current rate against Kim's latest quote or invoice before filling the form. 2027 rate was filled at $32 on 9 Dec 2026 with "please let me know if the hire rate needs adjusting" in the covering email, confirmation pending
+- **Bond**: $200 (carries over between bookings, refunded at end if no damage). Kim confirmed on 4 Mar 2026 that the previous bond was still on file and carried over, so do not pay a new bond unless Kim says it was refunded. New terms also require any new bond within 7 days of signing or before use, whichever is earlier
 - **Capacity**: ~90 tickets, expect 15-25 people
 - **Flyers**: A5 on the wooden pulpit-type table at the rear of the foyer
-- **Hire Agreement**: Kim sends a form, fill it out and return by email
-- **Invoice**: Kim sends after agreement is returned
+- **Hire Agreement**: Kim sends a form by email, fill it out and return by email. The 2027 form (sent 9 Dec 2026) is a scanned image on page 1 with no fillable fields, plus 4 pages of terms (5 pages total). Fill typed details by overlay, leave the signature blank for Daniele to sign in Preview (Markup, Signature icon, then Cmd+S), and rename the attachment cleanly without "(filled draft)". Draft the reply in the info@ Gmail thread, verify the attachment is present by reopening the draft, then Daniele approves and sends. Note: Gmail draft autosave can drop an attachment if the session drops before it saves, so always reopen the draft to check the attachment chip
+- **Licensee details for the form** (as used on the signed Mar 2026 and 2027 forms): Legal name Daniele Buatti, trading name Daniele Buatti, ABN 49 833 619 500, 685 Toorak Road, Toorak VIC 3142, contact Daniele Buatti, Music Director, 0424 174 067, info@danielebuatti.com. Fill: kitchen exclusive use No, equipment Nothing, permitted use Resonance Pop-Up Choir sessions. Insurance provider/expiry was left blank on both forms, check with Kim if she ever asks for it
+- **Invoice**: Kim sends after agreement is returned. Terms clause 5.1: payment due within 14 days of invoice date
 - **Booking pattern**: Email Kim with 2-3 candidate dates, offer morning (10am-1pm) and afternoon (2pm-5pm) slots. She holds both tentatively, you pick one.
 - **Watch for**: state elections, public holidays, weddings (the 12 Dec slot was blocked by a wedding in Dec 2026)
 

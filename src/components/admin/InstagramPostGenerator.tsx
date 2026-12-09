@@ -29,17 +29,15 @@ export interface InstagramPostGeneratorProps {
   humanitixLink?: string | null;
 }
 
-const CANVAS_WIDTH = 1080;
-const CENTER_X = CANVAS_WIDTH / 2;
 const POST_SIZES = {
   square: { width: 1080, height: 1080, label: "Square" },
   portrait: { width: 1080, height: 1350, label: "Portrait" },
   story: { width: 1080, height: 1920, label: "Story" },
+  banner: { width: 1920, height: 900, label: "Banner" },
 } as const;
 type PostSize = keyof typeof POST_SIZES;
-type PostLayout = "song" | "announcement";
-const NAVY = "#00022D";
-const BRAND_PINK = "#DB4CA3";
+type PostLayout = "song" | "announcement" | "reveal";
+const INK = "#2E2019";
 const LINK_PINK = "#B43C86";
 const PINK_WASH = "#FBF0F7";
 const SERIF = '"Playfair Display", Georgia, serif';
@@ -88,6 +86,22 @@ function songHashtag(song: string): string {
   return joined.length >= 4 ? `#${joined}` : "";
 }
 
+function parseSongCredit(songRaw: string): { title: string; artist: string } {
+  let core = songRaw.trim();
+  for (const separator of [
+    ` ${String.fromCharCode(8211)} `,
+    ` ${String.fromCharCode(8212)} `,
+    " - ",
+  ]) {
+    const separatorIndex = core.indexOf(separator);
+    if (separatorIndex >= 0) core = core.slice(0, separatorIndex).trim();
+  }
+  const match = core.match(/\(([^)]+)\)/);
+  const artist = match ? match[1].trim() : "";
+  const title = core.split("(")[0].trim() || core;
+  return { title, artist };
+}
+
 function buildCaption(
   fields: EditableFields,
   bookingUrl?: string | null,
@@ -99,12 +113,17 @@ function buildCaption(
   const venue = fields.venue.trim();
   const link = bookingUrl?.trim() || "";
 
+  const revealCredit = parseSongCredit(song);
   const intro =
     layout === "announcement"
       ? "A new Resonance session is coming up. 🎶"
-      : song
-        ? `Our next song is ${song}. 🎶`
-        : "Our next session is coming up. 🎶";
+      : layout === "reveal"
+        ? revealCredit.title
+          ? `This time we're singing ${revealCredit.title}${revealCredit.artist ? ` by ${revealCredit.artist}` : ""}. 🎶`
+          : "Our next session is coming up. 🎶"
+        : song
+          ? `Our next song is ${song}. 🎶`
+          : "Our next session is coming up. 🎶";
 
   let joinLine = "Join us";
   if (dateLine) joinLine += ` on ${dateLine}`;
@@ -199,6 +218,9 @@ type TextBlock = {
 type RuleBlock = {
   kind: "rule";
   width: number;
+  height: number;
+  color: string;
+  alpha: number;
   spaceBefore: number;
 };
 
@@ -229,6 +251,10 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
   const [logoFailed, setLogoFailed] = useState(false);
   const [postSize, setPostSize] = useState<PostSize>("square");
   const [postLayout, setPostLayout] = useState<PostLayout>("song");
+  const [revealLine, setRevealLine] = useState(
+    "No experience needed. Just come and sing.",
+  );
+  const [bottomLine, setBottomLine] = useState("Link in bio");
   const [fontsReady, setFontsReady] = useState(false);
 
   // Reset the editor when the selected event changes. Field edits made for one
@@ -284,6 +310,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     const loads = [
       document.fonts.load('600 150px "Playfair Display"'),
       document.fonts.load('italic 600 80px "Playfair Display"'),
+      document.fonts.load('italic 500 46px "Playfair Display"'),
       document.fonts.load('500 32px Poppins'),
       document.fonts.load('600 30px Poppins'),
       document.fonts.load('700 34px Poppins'),
@@ -303,7 +330,8 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
 
   const missingRequired = useMemo(() => {
     const missing: string[] = [];
-    if (postLayout === "song" && !fields.song.trim()) missing.push("song");
+    if (postLayout !== "announcement" && !fields.song.trim())
+      missing.push("song");
     if (!fields.dateLine.trim()) missing.push("date");
     if (!fields.venue.trim()) missing.push("venue");
     return missing;
@@ -318,14 +346,17 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
+    const canvasWidth = POST_SIZES[postSize].width;
     const canvasHeight = POST_SIZES[postSize].height;
-    const CONTENT_WIDTH = postSize === "square" ? 900 : 920;
+    const centerX = canvasWidth / 2;
+    const CONTENT_WIDTH =
+      postSize === "banner" ? 1400 : postSize === "square" ? 900 : 920;
 
-    ctx.clearRect(0, 0, CANVAS_WIDTH, canvasHeight);
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
     // Background: cover-crop the wide cloud artwork to the post shape.
     if (bgImage) {
-      const targetAspect = CANVAS_WIDTH / canvasHeight;
+      const targetAspect = canvasWidth / canvasHeight;
       const sourceWidth = Math.min(
         bgImage.naturalWidth,
         bgImage.naturalHeight * targetAspect,
@@ -341,22 +372,23 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         sourceHeight,
         0,
         0,
-        CANVAS_WIDTH,
+        canvasWidth,
         canvasHeight,
       );
     } else {
       ctx.fillStyle = PINK_WASH;
-      ctx.fillRect(0, 0, CANVAS_WIDTH, canvasHeight);
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
     }
 
     // A gentle wash keeps the dark text readable over the busiest clouds.
     ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
-    ctx.fillRect(0, 0, CANVAS_WIDTH, canvasHeight);
+    ctx.fillRect(0, 0, canvasWidth, canvasHeight);
 
     const blocks: Block[] = [];
 
-    if (logoImage) {
-      const logoWidth = postSize === "square" ? 850 : 880;
+    if (logoImage && postLayout !== "reveal") {
+      const logoWidth =
+        postSize === "banner" ? 1080 : postSize === "square" ? 800 : 840;
       const logoHeight =
         logoWidth * (logoImage.naturalHeight / logoImage.naturalWidth);
       blocks.push({
@@ -366,14 +398,14 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         height: logoHeight,
         spaceBefore: 0,
       });
-    } else if (logoFailed) {
+    } else if (logoFailed && postLayout !== "reveal") {
       // Fallback only, used if the logo file cannot be loaded.
       if (fields.brandName.trim()) {
         blocks.push({
           kind: "text",
           lines: [fields.brandName.trim()],
           font: `600 150px ${SERIF}`,
-          color: NAVY,
+          color: INK,
           letterSpacing: "0px",
           lineHeight: 150,
           spaceBefore: 0,
@@ -384,7 +416,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
           kind: "text",
           lines: [fields.brandLine.trim().toUpperCase()],
           font: `600 30px ${SANS}`,
-          color: NAVY,
+          color: INK,
           alpha: 0.82,
           letterSpacing: "7px",
           lineHeight: 40,
@@ -393,7 +425,16 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
       }
     }
 
-    blocks.push({ kind: "rule", width: 180, spaceBefore: 24 });
+    if (postLayout !== "reveal") {
+      blocks.push({
+        kind: "rule",
+        width: 430,
+        height: 2,
+        color: INK,
+        alpha: 0.5,
+        spaceBefore: 30,
+      });
+    }
 
     if (postLayout === "song" && fields.song.trim()) {
       blocks.push({
@@ -425,7 +466,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         kind: "text",
         lines: songLines,
         font: `italic 600 ${songSize}px ${SERIF}`,
-        color: NAVY,
+        color: INK,
         letterSpacing: "0px",
         lineHeight: Math.round(songSize * 1.08),
         spaceBefore: 8,
@@ -451,7 +492,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         kind: "text",
         lines: detailLines,
         font: `700 34px ${SANS}`,
-        color: NAVY,
+        color: INK,
         letterSpacing: "1px",
         lineHeight: 44,
         spaceBefore: 34,
@@ -465,7 +506,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         kind: "text",
         lines: wrapText(ctx, fields.venue.trim(), CONTENT_WIDTH),
         font: `500 32px ${SANS}`,
-        color: NAVY,
+        color: INK,
         alpha: 0.78,
         letterSpacing: "0px",
         lineHeight: 42,
@@ -480,7 +521,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         kind: "text",
         lines: wrapText(ctx, fields.tagline.trim(), CONTENT_WIDTH),
         font: `600 30px ${SANS}`,
-        color: NAVY,
+        color: INK,
         letterSpacing: "0px",
         lineHeight: 40,
         spaceBefore: 30,
@@ -525,7 +566,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
       if (block.kind === "rule") {
         ctx.globalAlpha = 1;
         ctx.fillStyle = BRAND_PINK;
-        ctx.fillRect(CENTER_X - block.width / 2, y, block.width, 4);
+        ctx.fillRect(centerX - block.width / 2, y, block.width, 4);
         y += 4;
         continue;
       }
@@ -536,7 +577,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         ctx.shadowOffsetY = 6;
         ctx.drawImage(
           block.image,
-          CENTER_X - block.width / 2,
+          centerX - block.width / 2,
           y,
           block.width,
           block.height,
@@ -550,7 +591,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
       ctx.globalAlpha = block.alpha ?? 1;
       setLetterSpacing(ctx, block.letterSpacing || "0px");
       for (const line of block.lines) {
-        ctx.fillText(line, CENTER_X, y);
+        ctx.fillText(line, centerX, y);
         y += block.lineHeight;
       }
       ctx.globalAlpha = 1;
