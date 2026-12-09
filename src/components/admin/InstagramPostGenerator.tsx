@@ -36,7 +36,7 @@ const POST_SIZES = {
   banner: { width: 1920, height: 900, label: "Banner" },
 } as const;
 type PostSize = keyof typeof POST_SIZES;
-type PostLayout = "song" | "announcement" | "reveal";
+type PostLayout = "song" | "announcement" | "reveal" | "brand";
 const INK = "#2E2019";
 const LINK_PINK = "#B43C86";
 const PINK_WASH = "#FBF0F7";
@@ -64,10 +64,20 @@ function formatDateLine(isoDate?: string | null): string {
   return format(parsed, "EEEE d MMMM yyyy");
 }
 
+function normalizeTimeToken(raw: string): string {
+  const clean = raw.trim();
+  const match = clean.match(/^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i);
+  if (!match) return clean;
+  const hour = match[1];
+  const minutes = match[2] || "00";
+  const meridiem = match[3].toUpperCase();
+  return minutes === "00" ? `${hour}${meridiem}` : `${hour}:${minutes}${meridiem}`;
+}
+
 function buildTimeLine(start?: string | null, end?: string | null): string {
-  const startClean = start?.trim() || "";
-  const endClean = end?.trim() || "";
-  if (startClean && endClean) return `${startClean} to ${endClean}`;
+  const startClean = start?.trim() ? normalizeTimeToken(start) : "";
+  const endClean = end?.trim() ? normalizeTimeToken(end) : "";
+  if (startClean && endClean) return `${startClean} - ${endClean}`;
   return startClean || endClean;
 }
 
@@ -141,12 +151,31 @@ function buildCaption(
     "#MelbourneEvents",
   ];
   if (/armadale/i.test(venue)) hashtags.push("#Armadale", "#Stonnington");
-  const songTag = layout === "song" ? songHashtag(song) : "";
+  const songTag =
+    layout === "song" || layout === "reveal" ? songHashtag(song) : "";
   if (songTag) hashtags.push(songTag);
 
   const bookingLine = link
     ? `Book your spot: ${link}`
     : "Bookings are open via the link in bio.";
+
+  if (layout === "brand") {
+    const brandLines: string[] = [
+      "Resonance is Melbourne's conscious pop-up choir. 🎶",
+      "",
+    ];
+    if (dateLine || venue) {
+      brandLines.push(joinLine, "");
+    }
+    brandLines.push(
+      "Come as you are. All are welcome.",
+      "",
+      bookingLine,
+      "",
+      hashtags.join(" "),
+    );
+    return brandLines.join("\n");
+  }
 
   return [
     intro,
@@ -254,7 +283,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
   const [revealLine, setRevealLine] = useState(
     "Just come and sing.",
   );
-  const [bottomLine, setBottomLine] = useState("Link in bio");
+  const [bottomLine, setBottomLine] = useState("Early bird $30 · Link in bio");
   const [fontsReady, setFontsReady] = useState(false);
 
   // Reset the editor when the selected event changes. Field edits made for one
@@ -330,10 +359,15 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
 
   const missingRequired = useMemo(() => {
     const missing: string[] = [];
-    if (postLayout !== "announcement" && !fields.song.trim())
+    if (
+      (postLayout === "song" || postLayout === "reveal") &&
+      !fields.song.trim()
+    )
       missing.push("song");
-    if (!fields.dateLine.trim()) missing.push("date");
-    if (!fields.venue.trim()) missing.push("venue");
+    if (postLayout === "song" || postLayout === "announcement") {
+      if (!fields.dateLine.trim()) missing.push("date");
+      if (!fields.venue.trim()) missing.push("venue");
+    }
     return missing;
   }, [postLayout, fields.song, fields.dateLine, fields.venue]);
 
@@ -386,7 +420,11 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
 
     const blocks: Block[] = [];
 
-    if (logoImage && postLayout !== "reveal") {
+    if (
+      logoImage &&
+      postLayout !== "reveal" &&
+      postLayout !== "brand"
+    ) {
       const logoWidth =
         postSize === "banner" ? 1080 : postSize === "square" ? 800 : 840;
       const logoHeight =
@@ -398,7 +436,11 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         height: logoHeight,
         spaceBefore: 0,
       });
-    } else if (logoFailed && postLayout !== "reveal") {
+    } else if (
+      logoFailed &&
+      postLayout !== "reveal" &&
+      postLayout !== "brand"
+    ) {
       // Fallback only, used if the logo file cannot be loaded.
       if (fields.brandName.trim()) {
         blocks.push({
@@ -425,7 +467,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
       }
     }
 
-    if (postLayout !== "reveal") {
+    if (postLayout !== "reveal" && postLayout !== "brand") {
       blocks.push({
         kind: "rule",
         width: 430,
@@ -448,15 +490,22 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         spaceBefore: 40,
       });
 
+      const songCredit = parseSongCredit(fields.song);
+      const songTitle = songCredit.title || fields.song.trim();
+      const songSizes =
+        postSize === "banner"
+          ? [88, 80, 72, 64, 56, 48, 42, 38, 34]
+          : [88, 80, 72, 64, 56, 48, 42];
+      const maxSongLines = postSize === "banner" ? 1 : 3;
       let songSize = 42;
       let songLines: string[] = [];
-      for (const size of [88, 80, 72, 64, 56, 48, 42]) {
+      for (const size of songSizes) {
         ctx.font = `italic 600 ${size}px ${SERIF}`;
         setLetterSpacing(ctx, "0px");
-        const wrapped = wrapText(ctx, fields.song.trim(), CONTENT_WIDTH);
+        const wrapped = wrapText(ctx, songTitle, CONTENT_WIDTH);
         songSize = size;
         songLines = wrapped;
-        if (wrapped.length <= 3) break;
+        if (wrapped.length <= maxSongLines) break;
       }
       if (songLines.length > 4) {
         songLines = songLines.slice(0, 4);
@@ -472,14 +521,91 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         lineHeight: Math.round(songSize * 1.12),
         spaceBefore: 16,
       });
+
+      if (songCredit.artist) {
+        const artistText = `${songCredit.artist} · IN FOUR-PART HARMONY`;
+        ctx.font = `600 26px ${SANS}`;
+        setLetterSpacing(ctx, "6px");
+        blocks.push({
+          kind: "text",
+          lines: wrapText(ctx, artistText.toUpperCase(), CONTENT_WIDTH),
+          font: `600 26px ${SANS}`,
+          color: INK,
+          alpha: 0.82,
+          letterSpacing: "6px",
+          lineHeight: 36,
+          spaceBefore: 20,
+        });
+      }
     }
 
     const datePart = fields.dateLine.trim().toUpperCase();
     const timePart = fields.timeLine.trim().toUpperCase();
     const dateTimeText = [datePart, timePart].filter(Boolean).join(" · ");
 
+    if (postLayout === "brand") {
+      if (logoImage) {
+        const brandWidth = postSize === "banner" ? 1240 : 880;
+        blocks.push({
+          kind: "image",
+          image: logoImage,
+          width: brandWidth,
+          height:
+            brandWidth * (logoImage.naturalHeight / logoImage.naturalWidth),
+          spaceBefore: 0,
+        });
+      } else if (logoFailed) {
+        if (fields.brandName.trim()) {
+          blocks.push({
+            kind: "text",
+            lines: [fields.brandName.trim()],
+            font: `600 150px ${SERIF}`,
+            color: INK,
+            letterSpacing: "0px",
+            lineHeight: 150,
+            spaceBefore: 0,
+          });
+        }
+        if (fields.brandLine.trim()) {
+          blocks.push({
+            kind: "text",
+            lines: [fields.brandLine.trim().toUpperCase()],
+            font: `600 30px ${SANS}`,
+            color: INK,
+            alpha: 0.82,
+            letterSpacing: "7px",
+            lineHeight: 40,
+            spaceBefore: 6,
+          });
+        }
+      }
+    }
+
     if (postLayout === "reveal") {
       const credit = parseSongCredit(fields.song);
+
+      if (logoImage) {
+        const markWidth = postSize === "banner" ? 520 : 400;
+        blocks.push({
+          kind: "image",
+          image: logoImage,
+          width: markWidth,
+          height:
+            markWidth * (logoImage.naturalHeight / logoImage.naturalWidth),
+          spaceBefore: 0,
+        });
+      } else if (logoFailed) {
+        blocks.push({
+          kind: "text",
+          lines: ["RESONANCE CHOIR"],
+          font: `600 26px ${SANS}`,
+          color: INK,
+          alpha: 0.75,
+          letterSpacing: "8px",
+          lineHeight: 34,
+          spaceBefore: 0,
+        });
+      }
       blocks.push({
         kind: "text",
         lines: ["THIS TIME WE'RE SINGING"],
@@ -488,12 +614,12 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
         alpha: 0.85,
         letterSpacing: "10px",
         lineHeight: 40,
-        spaceBefore: 0,
+        spaceBefore: 36,
       });
 
       let revealSize = 44;
       let revealLines: string[] = [];
-      for (const size of [122, 112, 102, 92, 84, 76, 68, 60, 52, 44]) {
+      for (const size of [108, 100, 92, 84, 76, 68, 60, 52, 44]) {
         ctx.font = `italic 600 ${size}px ${SERIF}`;
         setLetterSpacing(ctx, "0px");
         const wrapped = wrapText(ctx, credit.title, CONTENT_WIDTH);
@@ -611,6 +737,20 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
           letterSpacing: "5px",
           lineHeight: 34,
           spaceBefore: 58,
+        });
+      }
+      if (bottomLine.trim()) {
+        ctx.font = `600 24px ${SANS}`;
+        setLetterSpacing(ctx, "5px");
+        blocks.push({
+          kind: "text",
+          lines: wrapText(ctx, bottomLine.trim().toUpperCase(), CONTENT_WIDTH),
+          font: `600 24px ${SANS}`,
+          color: INK,
+          alpha: 0.82,
+          letterSpacing: "5px",
+          lineHeight: 34,
+          spaceBefore: 26,
         });
       }
     }
@@ -810,7 +950,8 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
             : postSize === "banner"
               ? "-banner"
               : "";
-      link.download = `${songSlug}-${dateSlug}${sizeSuffix}.png`;
+      const layoutSuffix = postLayout === "brand" ? "-brand" : "";
+      link.download = `${songSlug}-${dateSlug}${sizeSuffix}${layoutSuffix}.png`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -909,43 +1050,53 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
               >
                 Announcement
               </Button>
+              <Button
+                type="button"
+                variant={postLayout === "brand" ? "default" : "outline"}
+                aria-pressed={postLayout === "brand"}
+                className="rounded-xl font-bold"
+                onClick={() => handleLayoutChange("brand")}
+              >
+                Logo only
+              </Button>
             </div>
             <p className="text-xs text-muted-foreground font-medium">
               Song post shows logo, song and details. Song reveal is the
               minimal song announcement. Announcement is logo, date and
-              venue only.
+              venue. Logo only is just the lockup, for banners and headers.
             </p>
           </div>
 
           {postLayout === "reveal" && (
-            <>
-              <div className="space-y-1.5">
-                <Label htmlFor="ig-reveal-line" className="font-bold">
-                  Reveal line
-                </Label>
-                <Input
-                  id="ig-reveal-line"
-                  value={revealLine}
-                  onChange={(e) => setRevealLine(e.target.value)}
-                  className="h-11 rounded-xl font-medium"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="ig-bottom-line" className="font-bold">
-                  Bottom line
-                </Label>
-                <Input
-                  id="ig-bottom-line"
-                  value={bottomLine}
-                  onChange={(e) => setBottomLine(e.target.value)}
-                  className="h-11 rounded-xl font-medium"
-                />
-                <p className="text-xs text-muted-foreground font-medium">
-                  Shown in spaced capitals at the bottom. Add a price detail
-                  only if you type it yourself.
-                </p>
-              </div>
-            </>
+            <div className="space-y-1.5">
+              <Label htmlFor="ig-reveal-line" className="font-bold">
+                Reveal line
+              </Label>
+              <Input
+                id="ig-reveal-line"
+                value={revealLine}
+                onChange={(e) => setRevealLine(e.target.value)}
+                className="h-11 rounded-xl font-medium"
+              />
+            </div>
+          )}
+
+          {(postLayout === "reveal" || postLayout === "announcement") && (
+            <div className="space-y-1.5">
+              <Label htmlFor="ig-bottom-line" className="font-bold">
+                Bottom line
+              </Label>
+              <Input
+                id="ig-bottom-line"
+                value={bottomLine}
+                onChange={(e) => setBottomLine(e.target.value)}
+                className="h-11 rounded-xl font-medium"
+              />
+              <p className="text-xs text-muted-foreground font-medium">
+                Shown in spaced capitals at the bottom. Placeholder wording,
+                so edit or clear it before posting if the details differ.
+              </p>
+            </div>
           )}
 
           {missingRequired.length > 0 && (
