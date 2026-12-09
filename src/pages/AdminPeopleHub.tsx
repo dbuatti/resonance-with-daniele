@@ -137,11 +137,20 @@ const AdminPeopleHub: React.FC = () => {
     if (!deleteMemberTarget) return;
     const profileId = deleteMemberTarget.id;
     setDeletingId(profileId);
-    const { error } = await supabase.from("profiles").delete().eq("id", profileId);
-    if (error) showError(error.message);
-    else {
+    // Full removal (profile + login) via the admin_delete_member RPC
+    // (migration 0009). Falls back to deleting the profile row only if
+    // the RPC is not available yet.
+    const { error: rpcError } = await supabase.rpc("admin_delete_member", { target_id: profileId });
+    if (!rpcError) {
       showSuccess("Member removed successfully.");
       queryClient.invalidateQueries({ queryKey: ['adminMembers'] });
+    } else {
+      const { error } = await supabase.from("profiles").delete().eq("id", profileId);
+      if (error) showError(error.message);
+      else {
+        showSuccess("Member removed from the directory. Run migration 0009 in the Supabase SQL editor to also remove their login.");
+        queryClient.invalidateQueries({ queryKey: ['adminMembers'] });
+      }
     }
     setDeletingId(null);
     setDeleteMemberTarget(null);
@@ -429,7 +438,7 @@ const AdminPeopleHub: React.FC = () => {
         onOpenChange={(open) => !open && setDeleteMemberTarget(null)}
         title="Remove this member?"
         description={deleteMemberTarget
-          ? `This permanently removes ${deleteMemberTarget.first_name || "this member"} from the community directory. Their account remains, but they won't appear in the member list.`
+          ? `This permanently removes ${deleteMemberTarget.first_name || "this member"} from the community directory, including their login account. This cannot be undone.`
           : ""}
         confirmLabel="Remove Member"
         loading={deletingId !== null}
