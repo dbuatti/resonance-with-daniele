@@ -35,7 +35,7 @@ const HowItWorksSection: React.FC = () => {
             How it works
           </p>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-lora leading-[1.05] mb-3">
-            No experience necessary
+            Just come and sing
           </h2>
           <p className="text-lg md:text-xl text-muted-foreground leading-relaxed">
             Three simple steps to joining the harmony.

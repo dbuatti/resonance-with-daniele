@@ -29,7 +29,7 @@ const experience = [
   {
     icon: Users,
     title: "No auditions",
-    description: "All voices welcome. No sheet music reading, no prior experience, no solo pressure.",
+    description: "All voices welcome. No solo pressure.",
   },
   {
     icon: Heart,
