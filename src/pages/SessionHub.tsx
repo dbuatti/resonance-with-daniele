@@ -24,7 +24,6 @@ import {
   Ticket,
   RefreshCw
 } from "lucide-react";
-import BackButton from "@/components/ui/BackButton";
 import { format, parseISO, isAfter, startOfToday } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";

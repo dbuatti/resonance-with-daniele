@@ -25,7 +25,6 @@ import ResourceBreadcrumbs from "@/components/resources/ResourceBreadcrumbs";
 import ResourceControls from "@/components/resources/ResourceControls";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import PdfListView from "@/components/resources/PdfListView";
-import BackButton from "@/components/ui/BackButton";
 import { Badge } from "@/components/ui/badge";
 import EmptyState from "@/components/ui/empty-state";
 

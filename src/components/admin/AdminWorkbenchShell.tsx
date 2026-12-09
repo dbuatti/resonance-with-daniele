@@ -4,7 +4,6 @@ import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useSession } from "@/integrations/supabase/auth";
 import { cn } from "@/lib/utils";
-import BackButton from "@/components/ui/BackButton";
 import { ShieldCheck } from "lucide-react";
 import { showError } from "@/utils/toast";
 
@@ -16,7 +15,6 @@ interface AdminWorkbenchShellProps {
   actions?: React.ReactNode;
   toolbar?: React.ReactNode;
   left?: React.ReactNode;
-  backTo?: string;
   className?: string;
   children: React.ReactNode;
 }
@@ -29,7 +27,6 @@ const AdminWorkbenchShell: React.FC<AdminWorkbenchShellProps> = ({
   actions,
   toolbar,
   left,
-  backTo,
   className,
   children,
 }) => {
@@ -59,8 +56,6 @@ const AdminWorkbenchShell: React.FC<AdminWorkbenchShellProps> = ({
   return (
     <div className={cn("w-full space-y-8", className)}>
       <header className="space-y-5">
-        {backTo && <BackButton to={backTo} />}
-
         {(badge || badgeIcon) && (
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest">
             {badgeIcon || <ShieldCheck className="h-3 w-3" />}

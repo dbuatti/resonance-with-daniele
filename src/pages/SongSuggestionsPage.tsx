@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import SongSuggestionForm from "@/components/dashboard/SongSuggestionForm";
 import SongVotingList from "@/components/dashboard/SongVotingList";
-import BackButton from "@/components/ui/BackButton";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -24,8 +23,6 @@ const SongSuggestionsPage: React.FC = () => {
     <div className="py-4 space-y-8 animate-fade-in-up">
       <header className="space-y-5">
         <div className="mx-auto w-full max-w-3xl space-y-5">
-          <BackButton to="/" />
-
           <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
           <div className="space-y-3 max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-primary">

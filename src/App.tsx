@@ -25,7 +25,6 @@ const AdminEventDetail = lazy(() => import("./pages/AdminEventDetail"));
 const AdminPeopleHub = lazy(() => import("./pages/AdminPeopleHub"));
 const AdminInbox = lazy(() => import("./pages/AdminInbox"));
 const AdminRepertoireZone = lazy(() => import("./pages/AdminRepertoireZone"));
-const CurrentEventPage = lazy(() => import("./pages/CurrentEventPage"));
 const EventFeedback = lazy(() => import("./pages/EventFeedback"));
 const SessionHub = lazy(() => import("./pages/SessionHub"));
 const ProfileLayoutPage = lazy(() => import("./pages/ProfileLayoutPage"));
