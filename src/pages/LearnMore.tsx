@@ -14,7 +14,7 @@ const LearnMore: React.FC = () => {
     if (metaDesc) {
       metaDesc.setAttribute(
         "content",
-        "Learn about Resonance, a welcoming pop-up choir in Armadale, Melbourne. No auditions, no experience needed — just joyful singing with Daniele Buatti."
+        "Learn about Resonance, a welcoming pop-up choir in Armadale, Melbourne. No auditions, just joyful singing with Daniele Buatti."
       );
     }
   }, []);
@@ -107,7 +107,7 @@ const LearnMore: React.FC = () => {
               Ready to sing?
             </h2>
             <p className="text-lg md:text-xl max-w-2xl mx-auto text-foreground/80">
-              Sessions in Armadale · No experience needed · All welcome
+              Sessions in Armadale · All welcome
             </p>
             <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
               <Button size="lg" className="h-12 md:h-14 px-6 md:px-8 text-base md:text-lg font-bold rounded-lg group" asChild>

@@ -98,7 +98,7 @@ const FeaturedSection: React.FC = () => {
               </div>
 
               <p className="text-lg md:text-xl text-muted-foreground leading-relaxed max-w-2xl">
-                {featuredEvent.description || "Join us for a morning of harmony and connection. No auditions, no experience needed—just bring your voice!"}
+                {featuredEvent.description || "Join us for a morning of harmony and connection. No auditions, just bring your voice!"}
               </p>
 
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">

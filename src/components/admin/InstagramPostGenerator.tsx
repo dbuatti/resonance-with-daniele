@@ -55,7 +55,7 @@ type EditableFields = {
 
 const DEFAULT_BRAND_NAME = "Resonance";
 const DEFAULT_BRAND_LINE = "Melbourne's conscious pop-up choir";
-const DEFAULT_TAGLINE = "No experience needed · No music reading required";
+const DEFAULT_TAGLINE = "All are welcome";
 
 function formatDateLine(isoDate?: string | null): string {
   if (!isoDate) return "";
@@ -153,7 +153,7 @@ function buildCaption(
     "",
     joinLine,
     "",
-    "No experience needed and no music reading required. We learn in four part harmony together, at the piano, on the day.",
+    "We learn in four part harmony together, at the piano, on the day.",
     "",
     "Come as you are. All are welcome.",
     "",
@@ -252,7 +252,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
   const [postSize, setPostSize] = useState<PostSize>("square");
   const [postLayout, setPostLayout] = useState<PostLayout>("song");
   const [revealLine, setRevealLine] = useState(
-    "No experience needed. Just come and sing.",
+    "Just come and sing.",
   );
   const [bottomLine, setBottomLine] = useState("Link in bio");
   const [fontsReady, setFontsReady] = useState(false);

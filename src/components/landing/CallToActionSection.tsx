@@ -13,7 +13,7 @@ const CallToActionSection: React.FC = () => {
             Ready to sing with us?
           </h2>
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-8">
-            Saturday 5 December 2026, 10am–1pm, Armadale. No auditions, no experience needed.
+            Saturday 5 December 2026, 10am–1pm, Armadale. All are welcome.
           </p>
           <Button size="lg" className="h-12 md:h-14 px-6 md:px-8 text-base md:text-lg font-bold rounded-lg" asChild>
             <a href="/next">

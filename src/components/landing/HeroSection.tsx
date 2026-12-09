@@ -22,7 +22,7 @@ const HeroSection: React.FC = () => {
             Come and sing <span className="text-sky-300">with us</span>
           </h1>
           <p className="text-lg md:text-xl text-white/90 leading-relaxed mb-4 max-w-2xl">
-            A welcoming, piano-led pop-up choir in Armadale. No auditions, no experience needed.
+            A welcoming, piano-led pop-up choir in Armadale. No auditions, just joyful singing.
           </p>
           <p className="text-base md:text-lg text-white/85 leading-relaxed mb-6 max-w-2xl">
             Learn harmony parts together and make music without pressure to be perfect.

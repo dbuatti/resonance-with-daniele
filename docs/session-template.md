@@ -18,7 +18,7 @@ Reusable template for planning any Resonance Pop-Up Choir session. Copy this fil
 | **Booking link** | https://events.humanitix.com/[slug] |
 | **Hub link** | https://resonancechoir.danielebuatti.com/sessions |
 | **Leader** | Daniele Buatti (music director, pianist, voice coach) |
-| **Audience** | All ages, no experience needed, no music reading required, inclusive LGBTQIA+ space |
+| **Audience** | All ages, inclusive LGBTQIA+ space |
 
 ---
 
@@ -190,7 +190,7 @@ Managed in Admin Repertoire Zone (`/admin/repertoire`). Community suggestions wi
 - Australian English
 - Warm, calm, no hype
 - Draft only — nothing published without explicit approval
-- "No experience needed" and "no music reading required" in every public description
+- Do not claim "no experience needed" or "no music reading required" in public copy (Daniele, 9 Dec 2026: not fully true). Say "All are welcome" and describe what happens on the day instead
 - Inclusive LGBTQIA+ space
 - Cost barrier: "just reply and we will work something out"
 - Sign off emails: "Warmly, Daniele" or "See you in the circle, Daniele"

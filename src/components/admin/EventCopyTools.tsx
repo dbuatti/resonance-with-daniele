@@ -63,7 +63,7 @@ const EventCopyTools: React.FC<EventCopyToolsProps> = ({
     "Our next song 🎶",
     ...(songCore ? ["", `We're singing ${songCore}.`] : []),
     "",
-    "No experience needed and no music reading required. Just show up and sing together in a room full of warm voices.",
+    "Just show up and sing together in a room full of warm voices.",
     ...(eventDate ? ["", `📅 ${eventDate}`] : []),
     ...(humanitixLink ? [`Grab your spot: ${humanitixLink.trim()}`] : []),
     "",

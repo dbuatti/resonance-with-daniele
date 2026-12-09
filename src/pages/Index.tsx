@@ -48,7 +48,7 @@ const Index: React.FC = () => {
                 "@type": "LocalBusiness",
                 "name": "Resonance with Daniele",
                 "alternateName": "Resonance Choir",
-                "description": "A welcoming, piano-led pop-up community choir in Armadale, Melbourne. No auditions, no experience needed.",
+                "description": "A welcoming, piano-led pop-up community choir in Armadale, Melbourne. No auditions, just joyful singing.",
                 "url": "https://resonancechoir.danielebuatti.com",
                 "telephone": "",
                 "address": {
@@ -86,7 +86,7 @@ const Index: React.FC = () => {
                 "@context": "https://schema.org",
                 "@type": "Event",
                 "name": "Resonance Choir — December Session",
-                "description": "A welcoming, piano-led pop-up choir session in Armadale, Melbourne. No auditions, no experience needed.",
+                "description": "A welcoming, piano-led pop-up choir session in Armadale, Melbourne. No auditions, just joyful singing.",
                 "startDate": "2026-12-05T10:00:00+11:00",
                 "endDate": "2026-12-05T13:00:00+11:00",
                 "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
