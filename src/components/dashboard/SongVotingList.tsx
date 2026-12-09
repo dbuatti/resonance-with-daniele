@@ -39,6 +39,7 @@ interface SongSuggestion {
   total_votes: number;
   created_at: string;
   reason?: string | null;
+  is_on_ballot?: boolean;
   profiles: {
     first_name: string | null;
     last_name: string | null;
@@ -95,6 +96,7 @@ const SongVotingList: React.FC = () => {
         *,
         profiles (first_name, last_name, avatar_url)
       `)
+      .eq("is_on_ballot", true)
       .limit(50);
     if (error) throw error;
     return data || [];
@@ -224,9 +226,9 @@ const SongVotingList: React.FC = () => {
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-1">
             <CardTitle className="text-xl font-black font-lora flex items-center gap-2">
-              <Music className="h-5 w-5 text-primary" /> Song Suggestions
+              <Music className="h-5 w-5 text-primary" /> This Month's Ballot
             </CardTitle>
-            <CardDescription className="text-sm font-medium text-muted-foreground">Tap a thumb to vote, tap it again to undo. Let's choose what we sing next.</CardDescription>
+            <CardDescription className="text-sm font-medium text-muted-foreground">Tap a thumb to vote, tap it again to undo. Your vote helps choose what we sing next.</CardDescription>
           </div>
         </div>
       </CardHeader>
@@ -235,7 +237,7 @@ const SongVotingList: React.FC = () => {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
             <div className="space-y-0.5">
               <p className="text-sm font-black">Love a song? Make it count.</p>
-              <p className="text-xs font-medium text-muted-foreground">Log in as a member to vote and suggest songs for the next session.</p>
+              <p className="text-xs font-medium text-muted-foreground">Log in as a member to vote on this month's shortlist.</p>
             </div>
             <Button asChild className="h-10 rounded-xl font-black shrink-0">
               <Link to="/login"><LogIn className="mr-2 h-4 w-4" /> Log in to vote</Link>
@@ -363,10 +365,10 @@ const SongVotingList: React.FC = () => {
             <div className="text-center py-12 px-4 bg-muted/20 rounded-2xl border-2 border-dashed border-muted-foreground/10">
               <Music className="h-12 w-12 text-muted-foreground mx-auto mb-3 opacity-10" />
               <p className="text-sm font-black text-muted-foreground font-lora">
-                {searchTerm ? "No songs match your search." : "No songs suggested yet."}
+                {searchTerm ? "No songs match your search." : "The ballot is empty for now."}
               </p>
               <p className="text-xs font-medium text-muted-foreground mt-1">
-                {searchTerm ? "Try a different title or artist." : "Be the first to suggest one."}
+                {searchTerm ? "Try a different title or artist." : "Check back soon, the shortlist is on its way."}
               </p>
             </div>
           )}

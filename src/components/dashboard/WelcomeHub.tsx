@@ -154,6 +154,7 @@ const WelcomeHub: React.FC = () => {
       const { data, error } = await supabase
         .from("song_suggestions")
         .select("id, title, artist, total_votes")
+        .eq("is_on_ballot", true)
         .order("total_votes", { ascending: false })
         .order("created_at", { ascending: false })
         .limit(3);

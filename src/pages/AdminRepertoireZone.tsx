@@ -4,7 +4,8 @@ import React, { useState, useEffect } from "react";
 import { useSession } from "@/integrations/supabase/auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Music, Globe, Link as LinkIcon, Plus, Trash2, ExternalLink, Brain, Loader2, Youtube, Trophy, MessageSquare, ChevronRight, Lightbulb } from "lucide-react";
+import { Music, Globe, Link as LinkIcon, Plus, Trash2, ExternalLink, Brain, Loader2, Youtube, ChevronRight, Lightbulb, Vote } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,6 +28,16 @@ interface RepertoireIdea {
   status: IdeaStatus;
   url: string | null;
   created_at: string;
+}
+
+interface BallotEntry {
+  id: string;
+  title: string;
+  artist: string;
+  reason: string | null;
+  total_votes: number;
+  is_on_ballot: boolean;
+  source_idea_id: string | null;
 }
 
 const AdminRepertoireZone: React.FC = () => {
@@ -115,17 +126,32 @@ const AdminRepertoireZone: React.FC = () => {
     onError: (err: Error) => showError(err.message),
   });
 
-  // 3. Next Up — the running shortlist of future songs
+  // 3. Next Up, the running shortlist of future songs.
+  // Admin sees archived rows too, so the deduped ideas stay traceable.
   const { data: ideas, isLoading: loadingIdeas } = useQuery({
     queryKey: ["repertoireIdeas"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("repertoire_ideas")
         .select("id, title, artist, notes, status, url, created_at")
-        .neq("status", "passed")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return (data || []) as RepertoireIdea[];
+    },
+  });
+
+  // 4. The single ballot. Admin sees everything, with votes beside notes.
+  const { data: ballotEntries, isLoading: loadingBallot } = useQuery({
+    queryKey: ["ballotEntries"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("song_suggestions")
+        .select("id, title, artist, reason, total_votes, is_on_ballot, source_idea_id")
+        .order("is_on_ballot", { ascending: false })
+        .order("total_votes", { ascending: false })
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return (data || []) as BallotEntry[];
     },
   });
 
@@ -165,6 +191,65 @@ const AdminRepertoireZone: React.FC = () => {
     onError: (err: Error) => showError(err.message),
   });
 
+  // Promote an idea to the members ballot in one click. Creates the ballot
+  // entry if it is not there yet, otherwise links and flags the existing row.
+  // Votes are never reset or touched.
+  const promoteIdeaMutation = useMutation({
+    mutationFn: async (idea: RepertoireIdea) => {
+      const { data: existing, error: lookupError } = await supabase
+        .from("song_suggestions")
+        .select("id")
+        .or(`source_idea_id.eq.${idea.id},title.eq.${idea.title}`)
+        .limit(1)
+        .maybeSingle();
+      if (lookupError) throw lookupError;
+
+      if (existing) {
+        const { error } = await supabase
+          .from("song_suggestions")
+          .update({ is_on_ballot: true, source_idea_id: idea.id })
+          .eq("id", existing.id);
+        if (error) throw error;
+        return;
+      }
+
+      const { error } = await supabase.from("song_suggestions").insert({
+        user_id: null,
+        title: idea.title,
+        artist: idea.artist || "",
+        reason: idea.notes || null,
+        total_votes: 0,
+        is_on_ballot: true,
+        source_idea_id: idea.id,
+      });
+      if (error) throw error;
+    },
+    onSuccess: (_data, idea) => {
+      queryClient.invalidateQueries({ queryKey: ["ballotEntries"] });
+      queryClient.invalidateQueries({ queryKey: ["repertoireIdeas"] });
+      queryClient.invalidateQueries({ queryKey: ["songSuggestions"] });
+      queryClient.invalidateQueries({ queryKey: ["topSongSuggestions"] });
+      showSuccess(`${idea.title} is on the members ballot.`);
+    },
+    onError: (err: Error) => showError(err.message),
+  });
+
+  const setBallotFlagMutation = useMutation({
+    mutationFn: async ({ id, is_on_ballot }: { id: string; is_on_ballot: boolean }) => {
+      const { error } = await supabase
+        .from("song_suggestions")
+        .update({ is_on_ballot })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["ballotEntries"] });
+      queryClient.invalidateQueries({ queryKey: ["songSuggestions"] });
+      queryClient.invalidateQueries({ queryKey: ["topSongSuggestions"] });
+    },
+    onError: (err: Error) => showError(err.message),
+  });
+
   const deleteIdeaMutation = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("repertoire_ideas").delete().eq("id", id);
@@ -175,19 +260,6 @@ const AdminRepertoireZone: React.FC = () => {
       showSuccess("Idea removed.");
     },
     onError: (err: Error) => showError(err.message),
-  });
-
-  // 4. Community Pulse (Top Suggestions)
-  const { data: topSuggestions } = useQuery({
-    queryKey: ["topSongSuggestions"],
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("song_suggestions")
-        .select("title, artist, total_votes")
-        .order("total_votes", { ascending: false })
-        .limit(5);
-      return data || [];
-    },
   });
 
   return (
@@ -225,7 +297,7 @@ const AdminRepertoireZone: React.FC = () => {
             </Card>
           </section>
 
-          {/* Next Up — future song ideas */}
+          {/* Next Up, future song ideas */}
           <section className="space-y-6">
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
@@ -338,7 +410,23 @@ const AdminRepertoireZone: React.FC = () => {
                             )}
                           </div>
                           <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
-                            {nextStatus && (
+                            {idea.status !== "passed" && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-8 px-2 text-[10px] font-black uppercase tracking-widest border-primary/30 text-primary"
+                                disabled={promoteIdeaMutation.isPending}
+                                onClick={() => promoteIdeaMutation.mutate(idea)}
+                              >
+                                <Vote className="mr-1 h-3 w-3" /> Promote to ballot
+                              </Button>
+                            )}
+                            {idea.status === "passed" && (
+                              <Badge variant="outline" className="text-[9px] font-black uppercase tracking-widest border-muted-foreground/30 text-muted-foreground shrink-0">
+                                Archived
+                              </Badge>
+                            )}
+                            {nextStatus && idea.status !== "passed" && (
                               <Button
                                 variant="ghost"
                                 size="sm"
@@ -464,33 +552,64 @@ const AdminRepertoireZone: React.FC = () => {
           </section>
         </div>
 
-        {/* Right Column: Community Pulse */}
+        {/* Right Column: The one ballot, admin view */}
         <div className="lg:col-span-4 space-y-8">
           <section className="space-y-4">
             <div className="flex items-center gap-2 px-1">
-              <Trophy className="h-5 w-5 text-accent" />
-              <h2 className="text-xl font-black font-lora">Community Pulse</h2>
+              <Vote className="h-5 w-5 text-primary" />
+              <h2 className="text-xl font-black font-lora">The Ballot</h2>
             </div>
+            <p className="text-xs text-muted-foreground px-1">
+              Members see and vote on the songs flagged here. Archived ideas and anything off the ballot stay visible to you only. Promoting an idea keeps every vote already cast.
+            </p>
             <Card className="border-none shadow-xl bg-card rounded-[2rem] overflow-hidden">
               <CardHeader className="bg-muted/30 pb-4">
-                <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">Top Voted Suggestions</CardTitle>
+                <CardTitle className="text-sm font-black uppercase tracking-widest text-muted-foreground">Votes and arrangement notes</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="divide-y divide-border/50">
-                  {topSuggestions?.map((song, i) => (
-                    <div key={i} className="p-5 flex items-center justify-between gap-4 hover:bg-muted/10 transition-colors">
-                      <div className="min-w-0">
-                        <p className="font-black text-sm truncate">{song.title}</p>
-                        <p className="text-xs text-muted-foreground font-medium">{song.artist}</p>
+                {loadingBallot ? (
+                  <div className="p-6 space-y-3">
+                    {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)}
+                  </div>
+                ) : (
+                  <div className="divide-y divide-border/50">
+                    {ballotEntries?.map((song) => (
+                      <div key={song.id} className={cn(
+                        "p-5 flex items-start justify-between gap-4 hover:bg-muted/10 transition-colors",
+                        !song.is_on_ballot && "opacity-70"
+                      )}>
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <p className="font-black text-sm leading-tight">{song.title}</p>
+                            {song.is_on_ballot ? (
+                              <Badge className="bg-primary/10 text-primary border-none text-[9px] font-black uppercase tracking-widest shrink-0">On ballot</Badge>
+                            ) : (
+                              <Badge variant="outline" className="text-[9px] font-black uppercase tracking-widest border-muted-foreground/30 text-muted-foreground shrink-0">Admin only</Badge>
+                            )}
+                          </div>
+                          <p className="text-xs text-muted-foreground font-medium">{song.artist}</p>
+                          {song.reason && <p className="text-xs text-muted-foreground italic leading-relaxed">{song.reason}</p>}
+                        </div>
+                        <div className="flex flex-col items-end gap-2 shrink-0">
+                          <Badge className="bg-primary/10 text-primary border-none font-black">
+                            {song.total_votes} {song.total_votes === 1 ? "vote" : "votes"}
+                          </Badge>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 px-2 text-[10px] font-black uppercase tracking-widest text-primary"
+                            disabled={setBallotFlagMutation.isPending}
+                            onClick={() => setBallotFlagMutation.mutate({ id: song.id, is_on_ballot: !song.is_on_ballot })}
+                          >
+                            {song.is_on_ballot ? "Remove from ballot" : "Add to ballot"}
+                          </Button>
+                        </div>
                       </div>
-                      <Badge className="bg-primary/10 text-primary border-none font-black shrink-0">
-                        {song.total_votes} votes
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                )}
                 <Button variant="ghost" className="w-full h-14 rounded-none border-t border-border/50 font-black text-xs uppercase tracking-widest text-primary hover:bg-primary/5" asChild>
-                  <a href="/song-suggestions">View All Suggestions <ChevronRight className="ml-1 h-4 w-4" /></a>
+                  <a href="/song-suggestions">Open the members ballot <ChevronRight className="ml-1 h-4 w-4" /></a>
                 </Button>
               </CardContent>
             </Card>

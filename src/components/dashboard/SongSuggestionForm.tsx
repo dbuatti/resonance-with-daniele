@@ -74,7 +74,7 @@ const SongSuggestionForm: React.FC<SongSuggestionFormProps> = ({ onSuggestionAdd
         console.error("Error submitting song suggestion:", error);
         showError("Failed to submit song suggestion: " + error.message);
       } else {
-        showSuccess("Song suggestion added successfully!");
+        showSuccess("Thanks, your idea is in the pipeline. It will join a ballot when Daniele promotes it.");
         form.reset({ submit_anonymously: false });
         setIsSubmittedSuccessfully(true);
         setTimeout(() => setIsSubmittedSuccessfully(false), 3000);
@@ -113,7 +113,7 @@ const SongSuggestionForm: React.FC<SongSuggestionFormProps> = ({ onSuggestionAdd
         </CardHeader>
         <CardContent className="p-0">
           <CardDescription className="mb-3 text-xs">
-            Log in to suggest new songs for the choir.
+            Log in to suggest a song for a future ballot.
           </CardDescription>
           <Button asChild size="sm" className="w-full rounded-lg font-bold">
             <Link to="/login">Log In to Suggest</Link>
@@ -131,6 +131,9 @@ const SongSuggestionForm: React.FC<SongSuggestionFormProps> = ({ onSuggestionAdd
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
+        <p className="text-xs text-muted-foreground mb-3">
+          Ideas go to the repertoire list first. Daniele adds them to the members ballot when the time is right.
+        </p>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
             <FormField
