@@ -34,8 +34,10 @@ const CENTER_X = CANVAS_WIDTH / 2;
 const POST_SIZES = {
   square: { width: 1080, height: 1080, label: "Square" },
   portrait: { width: 1080, height: 1350, label: "Portrait" },
+  story: { width: 1080, height: 1920, label: "Story" },
 } as const;
 type PostSize = keyof typeof POST_SIZES;
+type PostLayout = "song" | "announcement";
 const NAVY = "#00022D";
 const BRAND_PINK = "#DB4CA3";
 const LINK_PINK = "#B43C86";
@@ -86,16 +88,23 @@ function songHashtag(song: string): string {
   return joined.length >= 4 ? `#${joined}` : "";
 }
 
-function buildCaption(fields: EditableFields, bookingUrl?: string | null): string {
+function buildCaption(
+  fields: EditableFields,
+  bookingUrl?: string | null,
+  layout: PostLayout = "song",
+): string {
   const song = fields.song.trim();
   const dateLine = fields.dateLine.trim();
   const timeLine = fields.timeLine.trim();
   const venue = fields.venue.trim();
   const link = bookingUrl?.trim() || "";
 
-  const intro = song
-    ? `Our next song is ${song}. 🎶`
-    : "Our next session is coming up. 🎶";
+  const intro =
+    layout === "announcement"
+      ? "A new Resonance session is coming up. 🎶"
+      : song
+        ? `Our next song is ${song}. 🎶`
+        : "Our next session is coming up. 🎶";
 
   let joinLine = "Join us";
   if (dateLine) joinLine += ` on ${dateLine}`;
@@ -113,7 +122,7 @@ function buildCaption(fields: EditableFields, bookingUrl?: string | null): strin
     "#MelbourneEvents",
   ];
   if (/armadale/i.test(venue)) hashtags.push("#Armadale", "#Stonnington");
-  const songTag = songHashtag(song);
+  const songTag = layout === "song" ? songHashtag(song) : "";
   if (songTag) hashtags.push(songTag);
 
   const bookingLine = link
@@ -219,6 +228,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
   const [logoImage, setLogoImage] = useState<HTMLImageElement | null>(null);
   const [logoFailed, setLogoFailed] = useState(false);
   const [postSize, setPostSize] = useState<PostSize>("square");
+  const [postLayout, setPostLayout] = useState<PostLayout>("song");
   const [fontsReady, setFontsReady] = useState(false);
 
   // Reset the editor when the selected event changes. Field edits made for one
@@ -229,7 +239,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     lastEventIdRef.current = props.eventId;
     const next = defaultsFromProps(props);
     setFields(next);
-    setCaption(buildCaption(next, props.humanitixLink));
+    setCaption(buildCaption(next, props.humanitixLink, postLayout));
     setShowBooking(Boolean(props.humanitixLink));
     // props identity changes on each workbench render only through eventId guard
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -293,11 +303,11 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
 
   const missingRequired = useMemo(() => {
     const missing: string[] = [];
-    if (!fields.song.trim()) missing.push("song");
+    if (postLayout === "song" && !fields.song.trim()) missing.push("song");
     if (!fields.dateLine.trim()) missing.push("date");
     if (!fields.venue.trim()) missing.push("venue");
     return missing;
-  }, [fields.song, fields.dateLine, fields.venue]);
+  }, [postLayout, fields.song, fields.dateLine, fields.venue]);
 
   const canExport = missingRequired.length === 0;
 
@@ -309,7 +319,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     if (!ctx) return;
 
     const canvasHeight = POST_SIZES[postSize].height;
-    const CONTENT_WIDTH = postSize === "portrait" ? 920 : 900;
+    const CONTENT_WIDTH = postSize === "square" ? 900 : 920;
 
     ctx.clearRect(0, 0, CANVAS_WIDTH, canvasHeight);
 
@@ -346,7 +356,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     const blocks: Block[] = [];
 
     if (logoImage) {
-      const logoWidth = postSize === "portrait" ? 880 : 850;
+      const logoWidth = postSize === "square" ? 850 : 880;
       const logoHeight =
         logoWidth * (logoImage.naturalHeight / logoImage.naturalWidth);
       blocks.push({
@@ -385,7 +395,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
 
     blocks.push({ kind: "rule", width: 180, spaceBefore: 24 });
 
-    if (fields.song.trim()) {
+    if (postLayout === "song" && fields.song.trim()) {
       blocks.push({
         kind: "text",
         lines: ["WE ARE SINGING"],
@@ -552,6 +562,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     logoImage,
     logoFailed,
     postSize,
+    postLayout,
     showBooking,
     bookingDisplay,
     fontsReady,
@@ -575,8 +586,13 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
   };
 
   const handleRegenerateCaption = () => {
-    setCaption(buildCaption(fields, props.humanitixLink));
+    setCaption(buildCaption(fields, props.humanitixLink, postLayout));
     showSuccess("Caption rebuilt from the fields above.");
+  };
+
+  const handleLayoutChange = (layout: PostLayout) => {
+    setPostLayout(layout);
+    setCaption(buildCaption(fields, props.humanitixLink, layout));
   };
 
   const handleExport = () => {
@@ -603,7 +619,12 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      const sizeSuffix = postSize === "portrait" ? "-portrait" : "";
+      const sizeSuffix =
+        postSize === "portrait"
+          ? "-portrait"
+          : postSize === "story"
+            ? "-story"
+            : "";
       link.download = `${songSlug}-${dateSlug}${sizeSuffix}.png`;
       document.body.appendChild(link);
       link.click();
@@ -627,7 +648,13 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
             height={POST_SIZES[postSize].height}
             role="img"
             aria-label={`${POST_SIZES[postSize].label} Instagram preview for ${props.eventTitle}`}
-            className="w-full h-auto rounded-2xl border border-border/60 shadow-sm"
+            className={`h-auto rounded-2xl border border-border/60 shadow-sm ${
+              postSize === "story"
+                ? "w-full max-w-[405px] mx-auto block"
+                : postSize === "portrait"
+                  ? "w-full max-w-[560px] mx-auto block"
+                  : "w-full"
+            }`}
           />
           <p className="text-xs font-medium text-muted-foreground leading-relaxed">
             {POST_SIZES[postSize].width} by {POST_SIZES[postSize].height} PNG.
@@ -662,7 +689,36 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
             </div>
             <p className="text-xs text-muted-foreground font-medium">
               Your Resonance logo lockup sits at the top, exactly as designed.
-              Portrait suits the taller feed format.
+              Portrait suits the taller feed format, Story fills the phone
+              screen.
+            </p>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label className="font-bold">Layout</Label>
+            <div className="flex gap-2">
+              <Button
+                type="button"
+                variant={postLayout === "song" ? "default" : "outline"}
+                aria-pressed={postLayout === "song"}
+                className="rounded-xl font-bold"
+                onClick={() => handleLayoutChange("song")}
+              >
+                Song post
+              </Button>
+              <Button
+                type="button"
+                variant={postLayout === "announcement" ? "default" : "outline"}
+                aria-pressed={postLayout === "announcement"}
+                className="rounded-xl font-bold"
+                onClick={() => handleLayoutChange("announcement")}
+              >
+                Announcement
+              </Button>
+            </div>
+            <p className="text-xs text-muted-foreground font-medium">
+              Song post shows the song title. Announcement is the minimal
+              version: logo, date, venue and booking only.
             </p>
           </div>
 
