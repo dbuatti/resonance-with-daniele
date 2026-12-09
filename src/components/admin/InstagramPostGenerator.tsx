@@ -372,6 +372,50 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.eventId]);
 
+  // Safeguard: if this event's source values arrive or change after mount
+  // (for example a refetch landing after the panel opened), refill any field
+  // that is still empty from the event. Never overwrites typed text, and
+  // event switches are handled by the reset above.
+  const lastSourceRef = useRef({
+    eventId: props.eventId,
+    date: props.eventDate,
+    start: props.startTime,
+    end: props.endTime,
+    location: props.location,
+    song: props.mainSong,
+  });
+  useEffect(() => {
+    const prev = lastSourceRef.current;
+    const sameEvent = prev.eventId === props.eventId;
+    lastSourceRef.current = {
+      eventId: props.eventId,
+      date: props.eventDate,
+      start: props.startTime,
+      end: props.endTime,
+      location: props.location,
+      song: props.mainSong,
+    };
+    if (!sameEvent) return;
+    setFields((cur) => {
+      let next = cur;
+      const fill = (key: keyof EditableFields, incoming: string) => {
+        if (incoming && !next[key].trim()) next = { ...next, [key]: incoming };
+      };
+      fill("dateLine", formatDateLine(props.eventDate));
+      fill("timeLine", buildTimeLine(props.startTime, props.endTime));
+      fill("venue", props.location?.trim() || "");
+      fill("song", props.mainSong?.trim() || "");
+      return next;
+    });
+  }, [
+    props.eventId,
+    props.eventDate,
+    props.startTime,
+    props.endTime,
+    props.location,
+    props.mainSong,
+  ]);
+
   // Load the clean cloud artwork once (same origin, so the canvas can export).
   useEffect(() => {
     let cancelled = false;
