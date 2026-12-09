@@ -286,15 +286,15 @@ const Resources: React.FC = () => {
   const renderResourceSection = (title: string, res: Resource[]) => {
     if (res.length === 0) return null;
     return (
-      <section className="space-y-6">
+      <section className="space-y-3">
         <div className="flex items-center gap-3">
           <div className="h-6 w-1 bg-primary rounded-full" />
-          <h2 className="text-xl font-black font-lora uppercase tracking-widest text-muted-foreground">{title}</h2>
+          <h2 className="text-sm font-black font-lora uppercase tracking-widest text-muted-foreground">{title}</h2>
         </div>
         {isAdmin && sortBy === 'sort_order' ? (
           <SortableResourceList resources={res} isAdmin={isAdmin} currentFolderId={currentFolderId} onEdit={handleEditResource} onDelete={handleDeleteResource} onMove={handleMoveResource} />
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {res.map(r => <ResourceCard key={r.id} resource={r} isAdmin={isAdmin} onEdit={handleEditResource} onDelete={handleDeleteResource} onMove={handleMoveResource} />)}
           </div>
         )}
@@ -336,21 +336,21 @@ const Resources: React.FC = () => {
   if (loadingSession) return <div className="py-8"><Skeleton className="h-12 w-full rounded-xl" /></div>;
 
   return (
-    <div className="py-2 space-y-8">
+    <div className="py-2 space-y-5">
       <header className="space-y-4">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[9px] font-black uppercase tracking-widest">
           <LibraryIcon className="h-4 w-4" />
           <span>Community Archive</span>
         </div>
-        <h1 className="text-5xl md:text-8xl font-black font-lora tracking-tighter leading-none">The Library</h1>
-        <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl font-medium leading-relaxed">
+        <h1 className="text-3xl md:text-5xl font-black font-lora tracking-tight leading-tight">The Library</h1>
+        <p className="text-base md:text-lg text-muted-foreground max-w-2xl font-medium">
           A searchable archive of every song, track, and lyric sheet we've ever used.
         </p>
       </header>
 
-      <Tabs defaultValue="browse" className="space-y-12">
+      <Tabs defaultValue="browse" className="space-y-5">
         <div className="flex justify-center">
-          <TabsList className="grid w-full max-w-md grid-cols-2 rounded-2xl h-14 p-1 bg-muted/50">
+          <TabsList className="grid w-full max-w-md grid-cols-2 rounded-lg h-10 p-1 bg-muted/50">
             <TabsTrigger value="browse" className="rounded-xl font-black flex items-center gap-2">
               <LayoutGrid className="h-4 w-4" /> Browse Folders
             </TabsTrigger>
@@ -360,8 +360,8 @@ const Resources: React.FC = () => {
           </TabsList>
         </div>
 
-        <TabsContent value="browse" className="space-y-12">
-          <div className="space-y-6">
+        <TabsContent value="browse" className="space-y-5">
+          <div className="space-y-3">
             <ResourceBreadcrumbs breadcrumbs={breadcrumbs} onNavigate={handleNavigate} />
             <ResourceControls 
               searchInput={searchInput} setSearchInput={setSearchInput} loadingResources={loadingResources}
@@ -372,24 +372,24 @@ const Resources: React.FC = () => {
             />
           </div>
 
-          <div {...getMainRootProps()} className={cn("space-y-12 relative min-h-[400px]", isMainDragActive && isAdmin && "border-4 border-dashed border-primary/50 bg-primary/5 rounded-[3rem]")}>
+          <div {...getMainRootProps()} className={cn("space-y-5 relative min-h-[240px]", isMainDragActive && isAdmin && "border-2 border-dashed border-primary/50 bg-primary/5 rounded-xl")}>
             {isMainDragActive && isAdmin && (
-              <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/80 backdrop-blur-sm rounded-[3rem] pointer-events-none">
-                <div className="text-center p-12">
-                  <UploadCloud className="h-16 w-16 text-primary mx-auto mb-4 animate-pulse" />
-                  <p className="text-2xl font-black text-primary font-lora">Drop file here to upload</p>
+              <div className="absolute inset-0 z-10 flex items-center justify-center bg-background/80 backdrop-blur-sm rounded-xl pointer-events-none">
+                <div className="text-center p-6">
+                  <UploadCloud className="h-10 w-10 text-primary mx-auto mb-2 animate-pulse" />
+                  <p className="text-base font-black text-primary font-lora">Drop file here to upload</p>
                 </div>
               </div>
             )}
 
             {loadingResources || loadingAllFolders ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-52 w-full rounded-[2rem]" />)}
+                {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-32 w-full rounded-lg" />)}
               </div>
             ) : resourcesError ? (
-              <div className="text-center py-16 px-6 bg-muted/20 rounded-[2rem] border border-dashed border-border/60">
-                <AlertCircle className="h-10 w-10 text-muted-foreground mx-auto mb-4 opacity-40" />
-                <p className="text-lg font-bold font-lora">The library didn't load just now.</p>
+              <div className="text-center py-10 px-6 bg-muted/20 rounded-xl border border-dashed border-border/60">
+                <AlertCircle className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-40" />
+                <p className="text-sm font-bold font-lora">The library didn't load just now.</p>
                 <p className="text-sm text-muted-foreground mt-1">Check your connection and have another go.</p>
                 <Button variant="outline" className="mt-5 rounded-xl font-bold" onClick={() => refetchResources()}>
                   <RefreshCw className="mr-2 h-4 w-4" /> Try again
@@ -422,7 +422,7 @@ const Resources: React.FC = () => {
 
                 {currentSubFolders.length > 0 && Object.values(categorizedResources).some(a => a.length > 0) && <Separator className="opacity-50" />}
 
-                <div className="space-y-12 md:space-y-16">
+                <div className="space-y-6">
                   {renderResourceSection("Sheet Music (PDF)", categorizedResources.pdf)}
                   {renderResourceSection("Lyrics (PDF/Text)", categorizedResources.lyrics)}
                   {renderResourceSection("Audio Resources", categorizedResources.audio)}
@@ -445,7 +445,7 @@ const Resources: React.FC = () => {
           </div>
         </TabsContent>
 
-        <TabsContent value="pdfs" className="space-y-8">
+        <TabsContent value="pdfs" className="space-y-5">
           <div className="flex flex-col gap-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4">
               <h2 className="text-2xl font-black font-lora">PDF Document Library</h2>

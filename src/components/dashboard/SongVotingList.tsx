@@ -4,19 +4,16 @@ import React, { useState, useMemo } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useSession } from "@/integrations/supabase/auth";
 import { showSuccess, showError } from "@/utils/toast";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ThumbsUp, Loader2, Music, User as UserIcon, Search, Trash2, Edit as EditIcon, AlertCircle, Clock, MoreVertical, Copy, Info, X, Trophy, LogIn, RefreshCw } from "lucide-react";
+import { ThumbsUp, Music, Search, Trash2, Edit as EditIcon, AlertCircle, MoreVertical, X, Trophy, LogIn, RefreshCw } from "lucide-react";
 import { Link } from "react-router-dom";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -198,235 +195,228 @@ const SongVotingList: React.FC = () => {
 
   if (loadingSuggestions) {
     return (
-      <Card className="p-4 shadow-sm rounded-xl border-none">
-        <Skeleton className="h-6 w-1/3 mb-4" />
+      <div className="rounded-xl border border-border/60 bg-card p-4">
+        <Skeleton className="h-5 w-40 mb-3" />
         <div className="space-y-2">
-          {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-lg" />)}
+          {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-12 w-full rounded-lg" />)}
         </div>
-      </Card>
+      </div>
     );
   }
 
   if (suggestionsError) {
     return (
-      <Card className="soft-shadow rounded-2xl border-none p-8 text-center">
-        <AlertCircle className="h-10 w-10 text-muted-foreground mx-auto mb-4 opacity-40" />
-        <p className="text-lg font-bold font-lora">The song list didn't load just now.</p>
-        <p className="text-sm text-muted-foreground mt-1">Check your connection and have another go.</p>
-        <Button variant="outline" className="mt-5 rounded-xl font-bold" onClick={() => refetchSuggestions()}>
+      <div className="rounded-xl border border-border/60 bg-card p-8 text-center">
+        <AlertCircle className="h-8 w-8 text-muted-foreground mx-auto mb-3 opacity-40" />
+        <p className="text-base font-bold font-lora">The song list didn&apos;t load just now.</p>
+        <p className="text-xs text-muted-foreground mt-1">Check your connection and have another go.</p>
+        <Button variant="outline" size="sm" className="mt-4 rounded-lg font-bold" onClick={() => refetchSuggestions()}>
           <RefreshCw className="mr-2 h-4 w-4" /> Try again
         </Button>
-      </Card>
+      </div>
     );
   }
 
   return (
-    <Card className="rounded-[2rem] border-border/60 shadow-xl shadow-primary/5 overflow-hidden animate-fade-in-up bg-card">
-      <CardHeader className="p-6 md:p-8 pb-2">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-            <ThumbsUp className="h-5 w-5" />
+    <div className="rounded-xl border border-border/60 bg-card overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-b border-border/60">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <ThumbsUp className="h-4 w-4" />
           </span>
-          <div className="space-y-0.5">
-            <CardTitle className="text-xl font-black font-lora">Cast your vote</CardTitle>
-            <CardDescription className="text-sm font-medium text-muted-foreground">Tap a thumb to vote, tap it again to undo.</CardDescription>
+          <div>
+            <h2 className="text-base font-black font-lora leading-tight">Cast your vote</h2>
+            <p className="text-xs text-muted-foreground">Tap a thumb to vote, tap it again to undo.</p>
           </div>
         </div>
-      </CardHeader>
-      <CardContent className="p-4 md:p-6 pt-4 space-y-5">
+      </div>
+
+      <div className="p-3 sm:p-4 space-y-3">
         {!user && !loadingSession && (
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-3xl border border-primary/15 bg-gradient-to-r from-primary/10 via-primary/5 to-accent/10 px-5 py-4">
-            <div className="space-y-0.5">
-              <p className="text-sm font-black">Love a song? Make it count.</p>
-              <p className="text-xs font-medium text-muted-foreground">Log in as a member to vote on this month's shortlist.</p>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/15 bg-primary/5 px-3 py-2.5">
+            <div>
+              <p className="text-xs font-black">Love a song? Make it count.</p>
+              <p className="text-[11px] text-muted-foreground">Log in as a member to vote on this month&apos;s shortlist.</p>
             </div>
-            <Button asChild className="h-10 rounded-full font-bold px-5 shrink-0 shadow-md shadow-primary/20">
-              <Link to="/login"><LogIn className="mr-2 h-4 w-4" /> Log in to vote</Link>
+            <Button asChild size="sm" className="h-9 rounded-full font-bold px-4 text-xs">
+              <Link to="/login"><LogIn className="mr-1.5 h-3.5 w-3.5" /> Log in to vote</Link>
             </Button>
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex flex-col sm:flex-row gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search the ballot..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 h-11 rounded-full font-medium shadow-sm border-border/70 bg-muted/40 focus-visible:bg-card transition-colors"
+              className="pl-9 h-10 rounded-lg text-sm font-medium border-border/70 bg-muted/40 focus-visible:bg-card transition-colors"
             />
             {searchTerm && (
-              <Button variant="ghost" size="icon" aria-label="Clear search" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-lg" onClick={() => setSearchTerm("")}>
+              <Button variant="ghost" size="icon" aria-label="Clear search" className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 rounded-md" onClick={() => setSearchTerm("")}>
                 <X className="h-4 w-4" />
               </Button>
             )}
           </div>
           <Select value={sortOrder} onValueChange={(value: string) => setSortOrder(value as 'votes_desc' | 'newest')}>
-            <SelectTrigger className="w-full sm:w-[190px] h-11 rounded-full font-bold shadow-sm border-border/70 bg-muted/40">
+            <SelectTrigger className="w-full sm:w-[160px] h-10 rounded-lg text-sm font-bold border-border/70 bg-muted/40">
               <SelectValue placeholder="Sort by" />
             </SelectTrigger>
-            <SelectContent className="rounded-2xl">
+            <SelectContent className="rounded-lg">
               <SelectItem value="votes_desc" className="font-bold">Most Popular</SelectItem>
               <SelectItem value="newest" className="font-bold">Recently Added</SelectItem>
             </SelectContent>
           </Select>
         </div>
+      </div>
 
-        <div className="space-y-4">
-          {filteredAndSortedSuggestions.length > 0 ? filteredAndSortedSuggestions.map((song, index) => {
-            const isTopVoted = sortOrder === "votes_desc" && index === 0 && song.total_votes > 0;
-            const isSuggestedByCurrentUser = user && song.user_id === user.id;
-            const votedByCurrentUser = hasVoted(song.id);
-            const suggestedByName = song.user_id === null ? "Anonymous" : (song.profiles?.first_name || "Member");
+      <div className="divide-y divide-border/60 border-t border-border/60">
+        {filteredAndSortedSuggestions.length > 0 ? filteredAndSortedSuggestions.map((song, index) => {
+          const isTopVoted = sortOrder === "votes_desc" && index === 0 && song.total_votes > 0;
+          const isSuggestedByCurrentUser = user && song.user_id === user.id;
+          const votedByCurrentUser = hasVoted(song.id);
+          const suggestedByName = song.user_id === null ? "Anonymous" : (song.profiles?.first_name || "Member");
 
-            return (
-              <div
-                key={song.id}
-                style={{ animationDelay: `${index * 80}ms` }}
+          return (
+            <div
+              key={song.id}
+              style={{ animationDelay: `${index * 60}ms` }}
+              className={cn(
+                "group flex items-center gap-3 px-4 py-3 animate-fade-in-up",
+                isTopVoted && "bg-primary/[0.05]",
+                isSuggestedByCurrentUser && "border-l-2 border-l-accent"
+              )}
+            >
+              <span
+                aria-hidden="true"
                 className={cn(
-                  "group flex items-start gap-3 sm:gap-4 p-5 rounded-3xl border transition-all duration-300 animate-fade-in-up",
-                  isTopVoted
-                    ? "border-primary/30 bg-gradient-to-br from-primary/[0.08] via-card to-card shadow-lg shadow-primary/10"
-                    : "border-border/70 bg-card hover:border-primary/25 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-0.5",
-                  isSuggestedByCurrentUser && "border-l-4 border-l-accent"
+                  "hidden sm:flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-xs font-black",
+                  isTopVoted ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground"
                 )}
               >
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "hidden sm:flex h-11 w-11 shrink-0 items-center justify-center rounded-full font-lora text-lg font-black",
-                    isTopVoted
-                      ? "bg-primary text-primary-foreground shadow-md shadow-primary/30"
-                      : "bg-muted text-muted-foreground"
-                  )}
-                >
-                  {index + 1}
-                </span>
-
-                <div className="flex-1 min-w-0 space-y-1.5 pt-0.5">
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                    <h3 className="text-lg md:text-xl font-black font-lora leading-snug">{song.title}</h3>
-                    {isTopVoted && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-primary-foreground shrink-0">
-                        <Trophy className="h-3 w-3" /> Leading
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm font-semibold text-muted-foreground">by {song.artist}</p>
-
-                  {song.reason && (
-                    <p className="border-l-2 border-primary/30 pl-3 text-sm italic leading-relaxed text-muted-foreground">
-                      <span className="line-clamp-3">{song.reason}</span>
-                    </p>
-                  )}
-
-                  <div className="flex items-center gap-3 pt-1.5">
-                    <div className="flex items-center gap-2 px-2.5 py-1 bg-muted/70 rounded-full">
-                      <Avatar className="h-4 w-4 border border-background">
-                        <AvatarImage src={song.profiles?.avatar_url || ""} />
-                        <AvatarFallback className="bg-primary/10 text-primary text-[8px] font-black"><UserIcon className="h-2 w-2" /></AvatarFallback>
-                      </Avatar>
-                      <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">{suggestedByName}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex shrink-0 flex-col items-center">
-                  <Button
-                    variant={votedByCurrentUser ? "default" : "outline"}
-                    onClick={() => handleVote(song.id)}
-                    title={!user ? "Log in to vote" : votedByCurrentUser ? "Remove your vote" : "Vote for this song"}
-                    aria-label={`${votedByCurrentUser ? "Remove vote from" : "Vote for"} ${song.title}`}
-                    className={cn(
-                      "w-[72px] rounded-2xl px-2 py-3 flex flex-col items-center gap-1 transition-all duration-200 border h-auto",
-                      !user && "opacity-80",
-                      votedByCurrentUser
-                        ? "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/30 hover:bg-primary/90"
-                        : "bg-muted/50 border-border/70 hover:border-primary/40 hover:bg-primary/5"
-                    )}
-                  >
-                    <ThumbsUp className={cn("h-4 w-4", votedByCurrentUser ? "fill-current" : "text-primary")} />
-                    <span className="text-base font-black leading-none">{song.total_votes}</span>
-                    <span className="text-[9px] font-black uppercase tracking-widest leading-none opacity-80">{votedByCurrentUser ? "Voted" : "Vote"}</span>
-                  </Button>
-                </div>
-
-                {(user?.is_admin || isSuggestedByCurrentUser) && (
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon" aria-label={`Actions for ${song.title}`} className="h-9 w-9 rounded-lg text-muted-foreground opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all hover:bg-muted">
-                        <MoreVertical className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48 rounded-xl p-2 shadow-xl border-none">
-                      <DropdownMenuItem onClick={() => { setEditingSong(song); setIsEditSongDialogOpen(true); }} className="rounded-lg p-2 font-black text-[10px] uppercase tracking-widest">
-                        <EditIcon className="mr-2 h-4 w-4" /> Edit
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator className="my-1" />
-                      <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                          <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="rounded-lg p-2 font-black text-[10px] uppercase tracking-widest text-destructive focus:bg-destructive/10 focus:text-destructive">
-                            <Trash2 className="mr-2 h-4 w-4" /> Delete
-                          </DropdownMenuItem>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent className="rounded-2xl">
-                          <AlertDialogHeader>
-                            <AlertDialogTitle className="text-xl font-black font-lora">Delete Suggestion?</AlertDialogTitle>
-                            <AlertDialogDescription className="text-sm font-medium">This will remove "{song.title}" from the community list.</AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter className="gap-2">
-                            <AlertDialogCancel className="rounded-xl font-black h-10 px-4">Cancel</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => handleDeleteSongSuggestion(song.id)} className="bg-destructive hover:bg-destructive/90 rounded-xl font-black h-10 px-4">Delete</AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
-                      </AlertDialog>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                )}
-              </div>
-            );
-          }) : (
-            <div className="text-center py-14 px-4 bg-muted/30 rounded-3xl border-2 border-dashed border-border">
-              <span className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-muted text-muted-foreground">
-                <Music className="h-6 w-6" />
+                {index + 1}
               </span>
-              <p className="text-base font-black text-foreground font-lora">
-                {searchTerm ? "No songs match your search." : !user ? "Log in to see the ballot." : "The ballot is empty for now."}
-              </p>
-              <p className="text-sm font-medium text-muted-foreground mt-1">
-                {searchTerm ? "Try a different title or artist." : !user ? "Sign in as a member and the shortlist will be right here." : "Check back soon, the shortlist is on its way."}
-              </p>
+
+              <div className="flex-1 min-w-0">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                  <h3 className="truncate text-sm md:text-base font-bold font-lora leading-snug">{song.title}</h3>
+                  {isTopVoted && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-[9px] font-black uppercase tracking-widest text-primary-foreground shrink-0">
+                      <Trophy className="h-2.5 w-2.5" /> Leading
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5 text-xs text-muted-foreground min-w-0">
+                  <span className="truncate min-w-0">{song.artist}</span>
+                  {song.reason && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="truncate italic min-w-0" title={song.reason}>{song.reason}</span>
+                    </>
+                  )}
+                  {song.user_id !== null && (
+                    <>
+                      <span aria-hidden="true">·</span>
+                      <span className="shrink-0 text-[9px] font-bold uppercase tracking-wider">{suggestedByName}</span>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              <Button
+                variant={votedByCurrentUser ? "default" : "outline"}
+                onClick={() => handleVote(song.id)}
+                title={!user ? "Log in to vote" : votedByCurrentUser ? "Remove your vote" : "Vote for this song"}
+                aria-label={`${votedByCurrentUser ? "Remove vote from" : "Vote for"} ${song.title}`}
+                aria-pressed={votedByCurrentUser}
+                className={cn(
+                  "h-9 w-[68px] shrink-0 rounded-lg px-2 text-xs flex items-center justify-center gap-1.5 transition-colors",
+                  !user && "opacity-80",
+                  votedByCurrentUser
+                    ? "bg-primary text-primary-foreground border-primary hover:bg-primary/90"
+                    : "bg-muted/50 border-border/70 hover:border-primary/40 hover:bg-primary/5"
+                )}
+              >
+                <ThumbsUp className={cn("h-3.5 w-3.5", votedByCurrentUser ? "fill-current" : "text-primary")} />
+                <span className="font-black leading-none">{song.total_votes}</span>
+              </Button>
+
+              {(user?.is_admin || isSuggestedByCurrentUser) && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" aria-label={`Actions for ${song.title}`} className="h-8 w-8 rounded-md text-muted-foreground opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all hover:bg-muted">
+                      <MoreVertical className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-40 rounded-lg p-1.5 shadow-lg border-none">
+                    <DropdownMenuItem onClick={() => { setEditingSong(song); setIsEditSongDialogOpen(true); }} className="rounded-md p-2 font-black text-[10px] uppercase tracking-widest">
+                      <EditIcon className="mr-2 h-4 w-4" /> Edit
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator className="my-1" />
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <DropdownMenuItem onSelect={(e) => e.preventDefault()} className="rounded-md p-2 font-black text-[10px] uppercase tracking-widest text-destructive focus:bg-destructive/10 focus:text-destructive">
+                          <Trash2 className="mr-2 h-4 w-4" /> Delete
+                        </DropdownMenuItem>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent className="rounded-xl">
+                        <AlertDialogHeader>
+                          <AlertDialogTitle className="text-lg font-black font-lora">Delete Suggestion?</AlertDialogTitle>
+                          <AlertDialogDescription className="text-sm font-medium">This will remove &quot;{song.title}&quot; from the community list.</AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter className="gap-2">
+                          <AlertDialogCancel className="rounded-lg font-black h-9 px-4">Cancel</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => handleDeleteSongSuggestion(song.id)} className="bg-destructive hover:bg-destructive/90 rounded-lg font-black h-9 px-4">Delete</AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
             </div>
-          )}
-        </div>
-      </CardContent>
+          );
+        }) : (
+          <div className="text-center py-10 px-4">
+            <span className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <Music className="h-5 w-5" />
+            </span>
+            <p className="text-sm font-black text-foreground font-lora">
+              {searchTerm ? "No songs match your search." : !user ? "Log in to see the ballot." : "The ballot is empty for now."}
+            </p>
+            <p className="text-xs font-medium text-muted-foreground mt-1">
+              {searchTerm ? "Try a different title or artist." : !user ? "Sign in as a member and the shortlist will be right here." : "Check back soon, the shortlist is on its way."}
+            </p>
+          </div>
+        )}
+      </div>
 
       {editingSong && (
         <Dialog open={isEditSongDialogOpen} onOpenChange={setIsEditSongDialogOpen}>
-          <DialogContent className="sm:max-w-[400px] rounded-2xl">
+          <DialogContent className="sm:max-w-[400px] rounded-xl">
             <DialogHeader>
-              <DialogTitle className="text-xl font-black font-lora">Edit Suggestion</DialogTitle>
+              <DialogTitle className="text-lg font-black font-lora">Edit Suggestion</DialogTitle>
             </DialogHeader>
             <Form {...editForm}>
-              <form onSubmit={editForm.handleSubmit(handleEditSongSubmit)} className="space-y-4 py-4">
+              <form onSubmit={editForm.handleSubmit(handleEditSongSubmit)} className="space-y-3 py-3">
                 <FormField control={editForm.control} name="title" render={({ field }) => (
-                  <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Song Title</FormLabel><FormControl><Input {...field} className="h-10 rounded-xl font-bold" /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Song Title</FormLabel><FormControl><Input {...field} className="h-9 rounded-lg font-bold" /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={editForm.control} name="artist" render={({ field }) => (
-                  <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Artist</FormLabel><FormControl><Input {...field} className="h-10 rounded-xl font-bold" /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Artist</FormLabel><FormControl><Input {...field} className="h-9 rounded-lg font-bold" /></FormControl><FormMessage /></FormItem>
                 )} />
                 <FormField control={editForm.control} name="reason" render={({ field }) => (
-                  <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Why this song?</FormLabel><FormControl><Textarea {...field} className="min-h-[100px] rounded-xl font-medium" /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">Why this song?</FormLabel><FormControl><Textarea {...field} className="min-h-[80px] rounded-lg font-medium" /></FormControl><FormMessage /></FormItem>
                 )} />
                 <DialogFooter>
-                  <Button type="submit" className="w-full h-12 font-black text-base rounded-xl shadow-lg" disabled={editForm.formState.isSubmitting}>Save Changes</Button>
+                  <Button type="submit" className="w-full h-10 font-black text-sm rounded-lg shadow-sm" disabled={editForm.formState.isSubmitting}>Save Changes</Button>
                 </DialogFooter>
               </form>
             </Form>
           </DialogContent>
         </Dialog>
       )}
-    </Card>
+    </div>
   );
 };
 

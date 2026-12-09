@@ -170,22 +170,22 @@ const SessionHub: React.FC = () => {
     });
 
     return (
-      <div className="space-y-12">
+      <div className="space-y-6">
         {!isPast && (
-          <Card className="border-none shadow-xl bg-primary text-primary-foreground rounded-[2.5rem] overflow-hidden relative">
+          <Card className="border-none shadow-sm bg-primary text-primary-foreground rounded-xl overflow-hidden relative">
             <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
-            <CardContent className="p-8 md:p-10 flex flex-col md:flex-row items-center gap-8 relative z-10">
-              <div className="flex-1 space-y-6 text-center md:text-left">
+            <CardContent className="p-5 md:p-6 flex flex-col md:flex-row items-center gap-5 relative z-10">
+              <div className="flex-1 space-y-3 text-center md:text-left">
                 <div className="space-y-2">
-                  <h3 className="text-3xl md:text-5xl font-black font-lora tracking-tighter">Join the Circle</h3>
-                  <p className="text-lg opacity-80 font-medium">{event.description || "A morning of harmony and connection in Armadale."}</p>
+                  <h3 className="text-2xl md:text-3xl font-black font-lora tracking-tight">Join the Circle</h3>
+                  <p className="text-sm opacity-80 font-medium">{event.description || "A morning of harmony and connection in Armadale."}</p>
                 </div>
-                <div className="flex flex-wrap justify-center md:justify-start gap-6">
+                <div className="flex flex-wrap justify-center md:justify-start gap-4">
                   <div className="flex items-center gap-2 font-bold"><MapPin className="h-5 w-5 text-primary-foreground/80" /> {event.location || "Armadale Baptist Church"}</div>
                   <div className="flex items-center gap-2 font-bold"><Clock className="h-5 w-5 text-primary-foreground/80" /> {event.start_time || "10:00am"} to {event.end_time || "1:00pm"}</div>
                 </div>
                 {event.humanitix_link ? (
-                  <Button asChild size="lg" className="h-14 px-8 text-lg font-black rounded-2xl bg-primary-foreground text-primary hover:bg-primary-foreground/90 shadow-2xl group">
+                  <Button asChild size="lg" className="h-10 px-5 text-sm font-black rounded-lg bg-primary-foreground text-primary hover:bg-primary-foreground/90 shadow-md group">
                     <a href={event.humanitix_link} target="_blank" rel="noopener noreferrer">
                       Book Your Spot <Ticket className="ml-2 h-5 w-5 transition-transform group-hover:rotate-12" />
                     </a>
@@ -194,15 +194,15 @@ const SessionHub: React.FC = () => {
                   <p className="text-sm font-bold uppercase tracking-widest text-primary-foreground/70">Booking opens soon</p>
                 )}
               </div>
-              <div className="hidden lg:block w-48 h-48 rounded-3xl overflow-hidden shadow-2xl border-4 border-white/20 rotate-3">
+              <div className="hidden lg:block w-36 h-36 rounded-lg overflow-hidden shadow-lg border-2 border-white/20 rotate-3">
                 <img src="/images/choir-session-2.jpg" alt="Session" className="w-full h-full object-cover" />
               </div>
             </CardContent>
           </Card>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
-          <div className={cn("space-y-10", hasNotes ? "lg:col-span-7" : "lg:col-span-12")}>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className={cn("space-y-5", hasNotes ? "lg:col-span-7" : "lg:col-span-12")}>
             <div className="flex items-center gap-3">
               <div className="p-2 bg-primary/10 rounded-lg">
                 <Mic2 className="h-5 w-5 text-primary" />
@@ -213,9 +213,9 @@ const SessionHub: React.FC = () => {
             </div>
             
             {sortedGroups.length > 0 ? (
-              <div className="space-y-10">
+              <div className="space-y-5">
                 {sortedGroups.map(([part, resources]) => (
-                  <div key={part} className="space-y-4">
+                  <div key={part} className="space-y-2">
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="bg-muted/50 text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full border-border/50">
                         {part}
@@ -231,10 +231,10 @@ const SessionHub: React.FC = () => {
                           rel="noopener noreferrer"
                           className="group block"
                         >
-                          <Card className="h-full border-none soft-shadow hover:shadow-xl transition-all duration-500 rounded-2xl overflow-hidden bg-card hover:-translate-y-1">
-                            <CardContent className="p-5 flex items-center gap-4">
+                          <Card className="h-full border-none shadow-sm hover:shadow-md transition-all rounded-lg overflow-hidden bg-card">
+                            <CardContent className="p-3 flex items-center gap-3">
                               <div className={cn(
-                                "p-3 rounded-xl shrink-0 transition-transform group-hover:scale-110 shadow-inner",
+                                "p-2 rounded-md shrink-0 transition-transform group-hover:scale-110 shadow-inner",
                                 res.type === 'lyrics' ? "bg-orange-50 text-orange-600" : "bg-blue-50 text-blue-600"
                               )}>
                                 {res.type === 'lyrics' ? <Mic2 className="h-5 w-5" /> : <FileText className="h-5 w-5" />}
@@ -255,15 +255,15 @@ const SessionHub: React.FC = () => {
                 ))}
               </div>
             ) : (
-              <div className="p-12 text-center bg-muted/20 rounded-[3rem] border-4 border-dashed border-border/50">
-                <Music className="h-12 w-12 text-muted-foreground mx-auto mb-4 opacity-20" />
-                <p className="text-lg font-bold text-muted-foreground font-lora">No files uploaded yet.</p>
+              <div className="p-6 text-center bg-muted/20 rounded-xl border-2 border-dashed border-border/50">
+                <Music className="h-8 w-8 text-muted-foreground mx-auto mb-2 opacity-20" />
+                <p className="text-sm font-bold text-muted-foreground font-lora">No files uploaded yet.</p>
               </div>
             )}
           </div>
 
           {hasNotes && (
-            <div className="lg:col-span-5 space-y-8">
+            <div className="lg:col-span-5 space-y-5">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-accent/20 rounded-lg">
                   <StickyNote className="h-5 w-5 text-accent-foreground" />
@@ -272,11 +272,11 @@ const SessionHub: React.FC = () => {
                   Daniele's Notes
                 </h3>
               </div>
-              <Card className="border-none shadow-2xl bg-yellow-50/50 dark:bg-yellow-950/10 rounded-[3rem] overflow-hidden relative min-h-[300px]">
+              <Card className="border-none shadow-sm bg-yellow-50/50 dark:bg-yellow-950/10 rounded-xl overflow-hidden relative">
                 <div className="absolute top-0 right-0 w-48 h-48 bg-yellow-400/10 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl" />
-                <CardContent className="p-10 relative z-10">
+                <CardContent className="p-5 relative z-10">
                   <div className="prose prose-lg dark:prose-invert max-w-none">
-                    <p className="text-xl font-medium font-lora italic leading-relaxed text-yellow-900 dark:text-yellow-200/80 whitespace-pre-wrap">
+                    <p className="text-sm font-medium font-lora italic text-yellow-900 dark:text-yellow-200/80 whitespace-pre-wrap">
                       {event.lesson_notes}
                     </p>
                   </div>
@@ -287,7 +287,7 @@ const SessionHub: React.FC = () => {
         </div>
 
         {videoResources.length > 0 && (
-          <div className="space-y-10">
+          <div className="space-y-5">
             <div className="flex items-center gap-3">
               <div className="p-2 bg-red-50 rounded-lg">
                 <Youtube className="h-5 w-5 text-red-600" />
@@ -296,14 +296,14 @@ const SessionHub: React.FC = () => {
                 Video References
               </h3>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {videoResources.map((res) => {
                 const embedUrl = getYouTubeEmbedUrl(res.type === 'youtube' ? res.url : res.youtube_url);
                 if (!embedUrl) return null;
                 
                 return (
-                  <div key={res.id} className="group space-y-6">
-                    <div className="relative aspect-video rounded-[2.5rem] overflow-hidden shadow-2xl border-8 border-white dark:border-gray-800 bg-black transition-transform duration-500 group-hover:scale-[1.02]">
+                  <div key={res.id} className="group space-y-3">
+                    <div className="relative aspect-video rounded-lg overflow-hidden shadow-md border border-white dark:border-gray-800 bg-black">
                       <iframe
                         src={embedUrl}
                         title={res.title}
@@ -311,9 +311,9 @@ const SessionHub: React.FC = () => {
                         allowFullScreen
                       />
                     </div>
-                    <div className="px-6 space-y-2">
+                    <div className="px-1 space-y-1">
                       <div className="flex items-center justify-between">
-                        <p className="font-black font-lora text-2xl leading-tight">{res.title}</p>
+                        <p className="font-black font-lora text-base leading-tight">{res.title}</p>
                         <Badge className="bg-red-600 text-white font-black text-[9px] uppercase tracking-widest">YouTube</Badge>
                       </div>
                       <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
@@ -332,21 +332,21 @@ const SessionHub: React.FC = () => {
   };
 
   return (
-    <div className="py-2 space-y-8">
-      <header className="space-y-8">
+    <div className="py-2 space-y-5">
+      <header className="space-y-4">
         <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[9px] font-black uppercase tracking-widest">
             <BookOpen className="h-4 w-4" />
             <span>Learning Portal</span>
           </div>
-          <h1 className="text-5xl md:text-8xl font-black font-lora tracking-tighter leading-none">Session Hub</h1>
-          <p className="text-xl md:text-2xl text-muted-foreground max-w-3xl font-medium leading-relaxed">
+          <h1 className="text-3xl md:text-5xl font-black font-lora tracking-tight leading-tight">Session Hub</h1>
+          <p className="text-base md:text-lg text-muted-foreground max-w-2xl font-medium">
             Everything you need for our sessions: booking, location, and practice materials, all in one place.
           </p>
         </div>
 
         {allEvents && allEvents.length > 1 && (
-          <div className="bg-muted/30 p-6 rounded-[2rem] border border-border/50 space-y-4">
+          <div className="bg-muted/30 p-4 rounded-lg border border-border/50 space-y-3">
             <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground">
               <ListMusic className="h-3 w-3" /> Session Navigator
             </div>
@@ -373,15 +373,15 @@ const SessionHub: React.FC = () => {
 
       {isLoading ? (
         <div className="space-y-8" aria-busy="true" aria-label="Loading sessions">
-          <Skeleton className="h-56 w-full rounded-[2.5rem]" />
+          <Skeleton className="h-32 w-full rounded-lg" />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-24 w-full rounded-2xl" />)}
+            {[...Array(4)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-lg" />)}
           </div>
         </div>
       ) : currentEvent ? (
-        <section id={`event-${currentEvent.id}`} className="space-y-12 animate-fade-in-up scroll-mt-24">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 border-b-8 border-primary pb-8">
-            <div className="space-y-4">
+        <section id={`event-${currentEvent.id}`} className="space-y-6 animate-fade-in-up scroll-mt-24">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b-2 border-primary pb-4">
+            <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-3">
                 <Badge className="bg-primary text-primary-foreground font-black text-[10px] uppercase tracking-widest px-3 py-1 rounded-full">
                   Current Session
@@ -392,10 +392,10 @@ const SessionHub: React.FC = () => {
                   </Badge>
                 )}
               </div>
-              <h2 className="text-5xl md:text-7xl font-black font-lora tracking-tight leading-none">{currentEvent.title}</h2>
+              <h2 className="text-3xl md:text-4xl font-black font-lora tracking-tight leading-tight">{currentEvent.title}</h2>
             </div>
-            <div className="flex items-center gap-3 text-primary font-black text-2xl md:text-3xl tracking-tighter">
-              <Calendar className="h-8 w-8" />
+            <div className="flex items-center gap-3 text-primary font-black text-lg md:text-xl tracking-tight">
+              <Calendar className="h-5 w-5" />
               {format(parseISO(currentEvent.date), "EEEE, MMMM do")}
             </div>
           </div>
@@ -403,14 +403,14 @@ const SessionHub: React.FC = () => {
           {renderEventContent(currentEvent)}
         </section>
       ) : (
-        <div className="text-center py-24 bg-muted/20 rounded-[4rem] border-4 border-dashed border-border/50">
-          <Music className="h-20 w-20 text-muted-foreground mx-auto mb-6 opacity-10" />
-          <h2 className="text-3xl font-black font-lora text-muted-foreground">
+        <div className="text-center py-12 bg-muted/20 rounded-xl border-2 border-dashed border-border/50">
+          <Music className="h-10 w-10 text-muted-foreground mx-auto mb-3 opacity-10" />
+          <h2 className="text-xl font-black font-lora text-muted-foreground">
             {isError ? "Couldn't load sessions" : "No sessions found"}
           </h2>
           {isError ? (
-            <div className="mt-6 space-y-4">
-              <p className="text-lg text-muted-foreground font-medium max-w-md mx-auto">
+            <div className="mt-4 space-y-2">
+              <p className="text-sm text-muted-foreground font-medium max-w-md mx-auto">
                 Something went wrong fetching the session list. Please try again.
               </p>
               <Button onClick={() => refetch()} variant="outline" className="rounded-xl font-bold">
@@ -418,7 +418,7 @@ const SessionHub: React.FC = () => {
               </Button>
             </div>
           ) : (
-            <p className="mt-4 text-lg text-muted-foreground font-medium">
+            <p className="mt-2 text-sm text-muted-foreground font-medium">
               New dates are added regularly. Check back soon.
             </p>
           )}
@@ -426,24 +426,24 @@ const SessionHub: React.FC = () => {
       )}
 
       {pastEvents.length > 0 && (
-        <section className="space-y-16 pt-20 border-t-2 border-border/50">
+        <section className="space-y-8 pt-10 border-t border-border/50">
           <div className="space-y-2">
-            <h2 className="text-4xl md:text-6xl font-black font-lora tracking-tighter flex items-center gap-4">
-              <History className="h-10 w-10 text-muted-foreground/40" /> Session History
+            <h2 className="text-2xl md:text-3xl font-black font-lora tracking-tight flex items-center gap-2">
+              <History className="h-6 w-6 text-muted-foreground/40" /> Session History
             </h2>
-            <p className="text-xl text-muted-foreground font-medium">Catch up on what we've learned in previous months.</p>
+            <p className="text-sm text-muted-foreground font-medium">Catch up on what we've learned in previous months.</p>
           </div>
 
-          <div className="grid grid-cols-1 gap-24">
+          <div className="grid grid-cols-1 gap-10">
             {pastEvents.map((event) => (
-              <div key={event.id} id={`event-${event.id}`} className="space-y-12 scroll-mt-24 group">
+              <div key={event.id} id={`event-${event.id}`} className="space-y-6 scroll-mt-24 group">
                 <div className="flex flex-col md:flex-row md:items-center gap-6">
-                  <div className="bg-muted p-5 rounded-[2rem] shadow-inner group-hover:bg-primary/5 transition-colors">
-                    <Calendar className="h-8 w-8 text-muted-foreground group-hover:text-primary transition-colors" />
+                  <div className="bg-muted p-3 rounded-lg shadow-sm group-hover:bg-primary/5 transition-colors">
+                    <Calendar className="h-5 w-5 text-muted-foreground group-hover:text-primary transition-colors" />
                   </div>
                   <div className="space-y-1">
-                    <h3 className="text-3xl md:text-5xl font-black font-lora tracking-tight">{event.title}</h3>
-                    <p className="text-sm font-black text-primary uppercase tracking-[0.3em]">
+                    <h3 className="text-2xl md:text-3xl font-black font-lora tracking-tight">{event.title}</h3>
+                    <p className="text-sm font-black text-primary uppercase tracking-[0.2em]">
                       {format(parseISO(event.date), "MMMM yyyy")}
                     </p>
                   </div>
@@ -456,12 +456,12 @@ const SessionHub: React.FC = () => {
         </section>
       )}
 
-      <footer className="text-center pt-24 pb-12 border-t border-border/50">
-        <div className="flex flex-col items-center gap-6">
-          <div className="bg-primary/5 p-4 rounded-full">
-            <Heart className="h-8 w-8 text-primary opacity-40 animate-pulse" />
+      <footer className="text-center pt-10 pb-6 border-t border-border/50">
+        <div className="flex flex-col items-center gap-3">
+          <div className="bg-primary/5 p-3 rounded-full">
+            <Heart className="h-6 w-6 text-primary opacity-40 animate-pulse" />
           </div>
-          <p className="text-sm font-black text-muted-foreground uppercase tracking-[0.4em]">Keep Singing, Keep Growing</p>
+          <p className="text-sm font-black text-muted-foreground uppercase tracking-[0.25em]">Keep Singing, Keep Growing</p>
         </div>
       </footer>
     </div>

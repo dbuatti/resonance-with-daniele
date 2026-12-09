@@ -32,7 +32,7 @@
     --input: 220 13% 88%;
     --ring: 217 85% 50%;
 
-    --radius: 1.25rem;
+    --radius: 0.75rem;
 
     --sidebar-background: 0 0% 100%;
     --sidebar-foreground: 222 47% 11%;
@@ -95,15 +95,16 @@
     @apply bg-background text-foreground font-sans antialiased;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
     font-size: 16px;
-    line-height: 1.7;
+    line-height: 1.55;
   }
   h1, h2, h3, h4, h5, h6 {
     @apply font-lora tracking-tight;
+    line-height: 1.2;
     text-wrap: balance;
   }
   p {
-    @apply text-[1rem] md:text-[1.0625rem] leading-relaxed;
-    max-width: 65ch;
+    @apply text-[0.9375rem] md:text-[1rem] leading-[1.55];
+    max-width: 72ch;
   }
   :focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
