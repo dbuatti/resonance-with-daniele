@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, type ReactNode } from "react";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { SessionContextProvider } from "./integrations/supabase/auth";
 import Layout from "./components/Layout";
 import AdminLayout from "./components/admin/AdminLayout";
@@ -65,6 +65,38 @@ const AdminPage = ({ children }: { children: ReactNode }) => (
  * serverless redirect to the booking provider). Using <Navigate> would hit the
  * client router and land on NotFound instead.
  */
+const ROUTE_TITLES: Array<[string, string]> = [
+  ["/admin/events", "Events · Admin"],
+  ["/admin/people", "People · Admin"],
+  ["/admin/inbox", "Inbox · Admin"],
+  ["/admin/repertoire", "Repertoire · Admin"],
+  ["/admin", "Admin Console"],
+  ["/sessions", "Sessions"],
+  ["/resources", "The Library"],
+  ["/events", "Events"],
+  ["/learn-more", "How it works"],
+  ["/song-suggestions", "Song suggestions"],
+  ["/feedback", "Session feedback"],
+  ["/profile/survey", "Your survey"],
+  ["/profile", "Your profile"],
+  ["/login", "Member login"],
+];
+
+/**
+ * Keeps the browser tab title in step with the route, so back/forward,
+ * bookmarks and shared links are identifiable outside the SPA.
+ */
+const RouteTitle = () => {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const match = ROUTE_TITLES.find(([prefix]) => pathname === prefix || pathname.startsWith(`${prefix}/`));
+    document.title = match
+      ? `${match[1]} | Resonance with Daniele`
+      : "Resonance with Daniele | Joyful Pop-Up Choir in Armadale & Melbourne";
+  }, [pathname]);
+  return null;
+};
+
 const ServerRedirect = ({ to }: { to: string }) => {
   useEffect(() => {
     window.location.replace(to);
@@ -78,6 +110,7 @@ const App = () => (
       <Sonner />
       <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
         <BrowserRouter>
+          <RouteTitle />
           <ScrollToTop />
           <ErrorBoundary>
             <SessionContextProvider>

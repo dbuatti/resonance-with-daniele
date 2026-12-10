@@ -94,6 +94,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
               <img src={resonanceLogo} alt="Resonance" className="h-8 w-8 rounded-lg" />
               <span className="font-black font-lora text-lg tracking-tighter">Resonance</span>
             </Link>
+            {/* Desktop members get the same booking shortcut mobile has in BottomNav. */}
+            <Button asChild className="ml-auto hidden md:inline-flex rounded-lg font-bold">
+              <a href="/next">Book next session</a>
+            </Button>
           </header>
 
           <main id="main-content" tabIndex={-1} className="flex-1 p-4 md:p-8 pt-4 md:pt-6 pb-24 md:pb-8 focus:outline-none">

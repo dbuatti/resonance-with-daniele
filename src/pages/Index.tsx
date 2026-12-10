@@ -79,47 +79,6 @@ const Index: React.FC = () => {
               })
             }}
           />
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "Event",
-                "name": "Resonance Choir — December Session",
-                "description": "A welcoming, piano-led pop-up choir session in Armadale, Melbourne. No auditions, just joyful singing.",
-                "startDate": "2026-12-05T10:00:00+11:00",
-                "endDate": "2026-12-05T13:00:00+11:00",
-                "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-                "eventStatus": "https://schema.org/EventScheduled",
-                "location": {
-                  "@type": "Place",
-                  "name": "Armadale Baptist Church",
-                  "address": {
-                    "@type": "PostalAddress",
-                    "addressLocality": "Armadale",
-                    "addressRegion": "VIC",
-                    "postalCode": "3143",
-                    "addressCountry": "AU"
-                  }
-                },
-                "image": "https://resonancechoir.danielebuatti.com/images/choir-session-2.jpg",
-                "offers": {
-                  "@type": "Offer",
-                  "name": "Early Bird Ticket",
-                  "price": "30.00",
-                  "priceCurrency": "AUD",
-                  "priceValidUntil": "2026-11-22",
-                  "availability": "https://schema.org/InStock",
-                  "url": "https://resonancechoir.danielebuatti.com/next"
-                },
-                "organizer": {
-                  "@type": "Person",
-                  "name": "Daniele Buatti",
-                  "url": "https://danielebuatti.com"
-                }
-              })
-            }}
-          />
         </>
       )}
     </div>

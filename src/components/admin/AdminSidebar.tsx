@@ -92,7 +92,7 @@ const AdminSidebar: React.FC = () => {
                           : "text-sidebar-foreground hover:bg-sidebar-accent/20 hover:text-sidebar-foreground",
                       )}
                     >
-                      <Link to={item.url}>
+                      <Link to={item.url} aria-current={active ? "page" : undefined}>
                         <item.icon className={cn("h-5 w-5 shrink-0", active ? "text-sidebar-accent-foreground" : "text-sidebar-foreground")} />
                         <div className="ml-3 flex flex-col min-w-0 group-data-[collapsible=icon]:hidden">
                           <span className="text-sm font-bold leading-tight truncate">{item.title}</span>

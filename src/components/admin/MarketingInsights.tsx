@@ -54,7 +54,7 @@ interface PersonRecord {
   email: string;
   ltv: number;
   count?: number;
-  member?: ProfileMember | { avatar_url: string | null; first_name: string | null; last_name: string | null } | undefined;
+  member?: ProfileMember;
   score?: number;
 }
 
@@ -140,7 +140,7 @@ const MarketingInsights: React.FC<MarketingInsightsProps> = ({ eventId }) => {
   });
 
   const profileMap = useMemo(() => {
-    const map: Record<string, { avatar_url: string | null; first_name: string | null; last_name: string | null }> = {};
+    const map: Record<string, ProfileMember> = {};
     profiles?.forEach(p => { if (p.email) map[p.email.toLowerCase().trim()] = p; });
     return map;
   }, [profiles]);

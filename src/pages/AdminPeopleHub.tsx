@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useSession } from "@/integrations/supabase/auth";
+import { useSession, type Profile } from "@/integrations/supabase/auth";
 import { supabase } from "@/integrations/supabase/client";
 import AdminWorkbenchShell from "@/components/admin/AdminWorkbenchShell";
 import MemberEditDialog from "@/components/admin/MemberEditDialog";
@@ -25,17 +25,6 @@ import { cn } from "@/lib/utils";
 import OverflowMenu from "@/components/ui/overflow-menu";
 import ConfirmDialog from "@/components/ui/confirm-dialog";
 import EmptyState from "@/components/ui/empty-state";
-
-interface Profile {
-  id: string;
-  first_name: string | null;
-  last_name: string | null;
-  email: string | null;
-  avatar_url: string | null;
-  is_admin: boolean;
-  updated_at: string;
-  voice_type: string[] | null;
-}
 
 interface InterestSubmission {
   id: string;
@@ -348,7 +337,7 @@ const AdminPeopleHub: React.FC = () => {
         </TabsContent>
 
         <TabsContent value="survey" className="space-y-6">
-          {loadingProfiles ? null : <SurveyMetricsCard profiles={profiles || []} />}
+          {loadingProfiles ? null : <SurveyMetricsCard profiles={profiles || []} loading={loadingProfiles} />}
         </TabsContent>
 
         <TabsContent value="leads" className="space-y-6">

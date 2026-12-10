@@ -42,8 +42,9 @@ const Events: React.FC = () => {
 
   useEffect(() => {
     if (!loadingUserSession && (!user || !user.is_admin)) {
-      navigate("/");
-      showError("Access Denied: This page is for administrators only.");
+      // /events is the admin event manager; everyone else gets the public
+      // session list instead of a dead-end access-denied redirect home.
+      navigate("/sessions", { replace: true });
     }
   }, [user, loadingUserSession, navigate]);
 

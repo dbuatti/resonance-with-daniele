@@ -26,6 +26,8 @@ export default defineConfig(() => ({
           "react-vendor": ["react", "react-dom", "react-router-dom"],
           "data-vendor": ["@tanstack/react-query", "@supabase/supabase-js"],
           "form-vendor": ["react-hook-form", "@hookform/resolvers", "zod"],
+          // Charts only load on admin routes; keep them out of the app shell.
+          "chart-vendor": ["recharts"],
         },
       },
     },

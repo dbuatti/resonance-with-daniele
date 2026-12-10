@@ -108,7 +108,7 @@ const FeaturedSection: React.FC = () => {
                   </a>
                 </Button>
                 <p className="text-sm text-muted-foreground">
-                  Early bird $30 · Early bird deadline 22 November
+                  No auditions. Just bring your voice.
                 </p>
               </div>
             </div>
@@ -126,7 +126,7 @@ const FeaturedSection: React.FC = () => {
           <div className="text-center space-y-6 py-12">
             <h3 className="text-4xl font-black font-lora text-muted-foreground">New dates coming soon!</h3>
             <Button variant="outline" size="lg" className="rounded-xl font-bold h-14 px-8" asChild>
-              <Link to="/events">View Past Events</Link>
+              <Link to="/sessions">View past sessions</Link>
             </Button>
           </div>
         )}

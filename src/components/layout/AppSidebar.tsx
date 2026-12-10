@@ -8,7 +8,8 @@ import {
   Library, 
   Music, 
   Shield, 
-  ChevronRight
+  ChevronRight,
+  CalendarPlus
 } from "lucide-react";
 import resonanceLogo from "@/assets/resonance-logo.webp";
 import { useSession } from "@/integrations/supabase/auth";
@@ -39,7 +40,10 @@ const AppSidebar: React.FC = () => {
     { title: "Suggestions", icon: Music, url: "/song-suggestions" },
   ];
 
-  const isActive = (url: string) => location.pathname === url;
+  const isActive = (url: string) =>
+    url === "/"
+      ? location.pathname === "/"
+      : location.pathname === url || location.pathname.startsWith(`${url}/`);
 
   if (!user) return null;
 
@@ -61,6 +65,19 @@ const AppSidebar: React.FC = () => {
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
+              {/* Booking parity with the mobile bottom nav and public header. */}
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  asChild
+                  tooltip="Book next session"
+                  className="h-11 px-4 rounded-xl bg-primary text-primary-foreground font-bold shadow-md shadow-primary/20 hover:bg-primary/90"
+                >
+                  <a href="/next" aria-label="Book the next session">
+                    <CalendarPlus className="h-5 w-5 shrink-0" />
+                    <span className="ml-3 text-sm group-data-[collapsible=icon]:hidden">Book next session</span>
+                  </a>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               {memberLinks.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton 
@@ -74,7 +91,7 @@ const AppSidebar: React.FC = () => {
                         : "text-sidebar-foreground hover:bg-sidebar-accent/20 hover:text-sidebar-foreground"
                     )}
                   >
-                    <Link to={item.url}>
+                    <Link to={item.url} aria-current={isActive(item.url) ? "page" : undefined}>
                       <item.icon className={cn("h-5 w-5 shrink-0", isActive(item.url) ? "text-sidebar-accent-foreground" : "text-sidebar-foreground")} />
                       <span className="ml-3 text-sm group-data-[collapsible=icon]:hidden">{item.title}</span>
                     </Link>
@@ -129,7 +146,7 @@ const AppSidebar: React.FC = () => {
                 location.pathname.startsWith("/profile") && "bg-sidebar-accent/40"
               )}
             >
-              <Link to="/profile" className="flex items-center gap-3">
+              <Link to="/profile" className="flex items-center gap-3" aria-current={location.pathname.startsWith("/profile") ? "page" : undefined}>
                 <Avatar className="h-9 w-9 border-2 border-background shadow-sm shrink-0">
                   <AvatarImage src={profile?.avatar_url || ""} className="object-cover" />
                   <AvatarFallback className="bg-sidebar-accent/20 text-sidebar-accent font-black text-xs">
