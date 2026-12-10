@@ -230,7 +230,7 @@ const FacebookGroupTracker: React.FC<FacebookGroupTrackerProps> = ({ eventId, po
                     <TooltipProvider>
                       <Tooltip>
                         <TooltipTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-primary" onClick={handleCopyPost}>
+                          <Button variant="ghost" size="icon" aria-label="Copy post text" className="h-7 w-7 text-muted-foreground hover:text-primary" onClick={handleCopyPost}>
                             <Copy className="h-3.5 w-3.5" />
                           </Button>
                         </TooltipTrigger>
@@ -242,7 +242,7 @@ const FacebookGroupTracker: React.FC<FacebookGroupTrackerProps> = ({ eventId, po
                       <TooltipProvider>
                         <Tooltip>
                           <TooltipTrigger asChild>
-                            <Button variant="ghost" size="icon" className="h-7 w-7 text-primary hover:bg-primary/10" asChild>
+                            <Button variant="ghost" size="icon" aria-label="Open group" className="h-7 w-7 text-primary hover:bg-primary/10" asChild>
                               <a href={task.url} target="_blank" rel="noopener noreferrer">
                                 <LinkIcon className="h-3.5 w-3.5" />
                               </a>
@@ -254,10 +254,10 @@ const FacebookGroupTracker: React.FC<FacebookGroupTrackerProps> = ({ eventId, po
                     )}
 
                     <div className="flex items-center opacity-0 group-hover:opacity-100 transition-opacity ml-1 border-l pl-1 border-border">
-                      <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground" onClick={() => startEditing(task)}>
+                      <Button variant="ghost" size="icon" aria-label={`Edit ${task.label}`} className="h-7 w-7 text-muted-foreground" onClick={() => startEditing(task)}>
                         <Edit2 className="h-3 w-3" />
                       </Button>
-                      <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive hover:bg-destructive/10" onClick={() => deleteMutation.mutate(task.id)}>
+                      <Button variant="ghost" size="icon" aria-label={`Delete ${task.label}`} className="h-7 w-7 text-destructive hover:bg-destructive/10" onClick={() => deleteMutation.mutate(task.id)}>
                         <Trash2 className="h-3 w-3" />
                       </Button>
                     </div>

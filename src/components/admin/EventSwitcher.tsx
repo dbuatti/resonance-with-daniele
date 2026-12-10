@@ -66,7 +66,7 @@ const EventSwitcher: React.FC<EventSwitcherProps> = ({ events, selectedEventId, 
         </PopoverTrigger>
         <PopoverContent className="w-[min(24rem,calc(100vw-2rem))] p-0">
           <Command>
-            <CommandInput placeholder="Search events..." />
+            <CommandInput placeholder="Search events..." aria-label="Search events" />
             <CommandList>
               <CommandEmpty>No events found.</CommandEmpty>
               <CommandGroup>

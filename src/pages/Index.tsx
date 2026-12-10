@@ -7,9 +7,12 @@ import MeetDanieleSection from "@/components/landing/MeetDanieleSection";
 import CallToActionSection from "@/components/landing/CallToActionSection";
 import TestimonialsSection from "@/components/landing/TestimonialsSection";
 import Footer from "@/components/Footer";
-import WelcomeHub from "@/components/dashboard/WelcomeHub";
 import { useSession } from "@/integrations/supabase/auth";
 import { Skeleton } from "@/components/ui/skeleton";
+
+// The member dashboard is only rendered for signed-in users, so keep its
+// code (and its subcomponents) out of the anonymous landing bundle.
+const WelcomeHub = React.lazy(() => import("@/components/dashboard/WelcomeHub"));
 const Index: React.FC = () => {
   const { user, loading } = useSession();
 
@@ -30,7 +33,16 @@ const Index: React.FC = () => {
     <div className="flex flex-col w-full">
       {user ? (
         <div className="w-full px-4">
-          <WelcomeHub />
+          <React.Suspense
+            fallback={
+              <div className="w-full max-w-6xl mx-auto px-4 py-10" role="status" aria-label="Loading your hub">
+                <Skeleton className="h-10 w-1/2 mb-4" />
+                <Skeleton className="h-32 w-full" />
+              </div>
+            }
+          >
+            <WelcomeHub />
+          </React.Suspense>
         </div>
       ) : (
         <>

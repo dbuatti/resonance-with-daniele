@@ -13,7 +13,7 @@ import {
   Music, Zap, Brain, AlertTriangle, CheckCircle2,
   PieChart as PieChartIcon, BarChart3, MapPin, LineChart as LineChartIcon,
   UserPlus, EyeOff, ListMusic, Heart, BarChart, CalendarCheck,
-  Calendar, MessageSquare, ExternalLink, SearchCode, Frown, MessageSquareText
+  Calendar, MessageSquare, ChevronRight, SearchCode, Frown, MessageSquareText
 } from "lucide-react";
 import { format, parseISO, startOfMonth, endOfMonth, isWithinInterval } from "date-fns";
 import { Progress } from "@/components/ui/progress";
@@ -575,7 +575,7 @@ const GlobalFeedbackPanel: React.FC = () => {
                         <TableCell className="text-xs max-w-[250px] truncate italic text-destructive">{f.improvements || "—"}</TableCell>
                         <TableCell><div className="flex items-center gap-1 font-black text-primary"><Star className="h-3 w-3 fill-current" /> {f.recommend_score}</div></TableCell>
                         <TableCell className="text-right pr-8">
-                          <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg"><ExternalLink className="h-4 w-4" /></Button>
+                          <Button variant="ghost" size="icon" aria-label="View feedback details" className="h-8 w-8 rounded-lg" onClick={(e) => { e.stopPropagation(); setSelectedResponse(f); }}><ChevronRight className="h-4 w-4" /></Button>
                         </TableCell>
                       </TableRow>
                     ))}

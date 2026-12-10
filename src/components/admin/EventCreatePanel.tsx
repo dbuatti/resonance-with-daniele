@@ -251,7 +251,7 @@ const EventCreatePanel: React.FC<EventCreatePanelProps> = ({ onCreated, onCancel
                             </div>
                             <div className="flex items-center gap-4">
                               <span className="font-bold">${exp.amount}</span>
-                              <Button variant="ghost" size="icon" className="h-8 w-8 text-destructive" onClick={() => removeExpense(i)}><Trash2 className="h-4 w-4" /></Button>
+                              <Button variant="ghost" size="icon" aria-label="Remove expense" className="h-8 w-8 text-destructive" onClick={() => removeExpense(i)}><Trash2 className="h-4 w-4" /></Button>
                             </div>
                           </div>
                         ))}

@@ -147,6 +147,7 @@ const Events: React.FC = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search events..."
+              aria-label="Search events"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10 h-11 rounded-xl font-bold bg-muted/30 border-none focus-visible:ring-primary"

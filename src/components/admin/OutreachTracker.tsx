@@ -165,7 +165,7 @@ const OutreachTracker: React.FC<OutreachTrackerProps> = ({ eventId }) => {
           className="h-9 rounded-lg bg-background border-primary/10 focus-visible:ring-primary text-sm"
           disabled={addMutation.isPending || isRollingOver}
         />
-        <Button type="submit" size="icon" className="h-9 w-9 rounded-lg shrink-0" disabled={addMutation.isPending || isRollingOver}>
+        <Button type="submit" size="icon" aria-label="Add person" className="h-9 w-9 rounded-lg shrink-0" disabled={addMutation.isPending || isRollingOver}>
           {addMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
         </Button>
       </form>
@@ -199,6 +199,7 @@ const OutreachTracker: React.FC<OutreachTrackerProps> = ({ eventId }) => {
             <Button
               variant="ghost"
               size="icon"
+              aria-label={`Remove ${target.name}`}
               onClick={() => deleteMutation.mutate(target.id)}
               className="h-7 w-7 text-muted-foreground hover:text-destructive"
             >

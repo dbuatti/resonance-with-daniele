@@ -436,7 +436,7 @@ const MarketingInsights: React.FC<MarketingInsightsProps> = ({ eventId }) => {
                             <span className="text-[8px] font-black uppercase tracking-widest text-muted-foreground">{person.events.size} Past Sessions</span>
                           </div>
                         </div>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-primary" asChild>
+                        <Button variant="ghost" size="icon" aria-label={`Email ${person.name}`} className="h-8 w-8 rounded-lg text-primary" asChild>
                           <a href={`mailto:${person.email}`}><ChevronRight className="h-4 w-4" /></a>
                         </Button>
                       </div>

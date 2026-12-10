@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import {
   Loader2, Star, TrendingUp, Users, Brain, AlertTriangle,
   CheckCircle2, PieChart as PieChartIcon, BarChart3, UserCheck, UserPlus,
-  Heart, Frown, EyeOff, ExternalLink, Music, MessageSquareText,
+  Heart, Frown, EyeOff, ChevronRight, Music, MessageSquareText,
   MapPin, CalendarCheck, Calendar, SearchCode, Zap, ListMusic,
 } from "lucide-react";
 import { parseISO } from "date-fns";
@@ -337,7 +337,7 @@ const EventFeedbackPanel: React.FC<EventFeedbackPanelProps> = ({ eventId }) => {
                     <TableCell className="text-xs max-w-[220px] truncate italic">{f.enjoyed_most}</TableCell>
                     <TableCell className="text-xs max-w-[220px] truncate italic text-destructive">{f.improvements || "—"}</TableCell>
                     <TableCell><div className="flex items-center gap-1 font-black text-primary"><Star className="h-3 w-3 fill-current" /> {f.recommend_score}</div></TableCell>
-                    <TableCell className="text-right pr-8"><Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg"><ExternalLink className="h-4 w-4" /></Button></TableCell>
+                    <TableCell className="text-right pr-8"><Button variant="ghost" size="icon" aria-label="View feedback details" className="h-8 w-8 rounded-lg" onClick={(e) => { e.stopPropagation(); setSelectedResponse(f); }}><ChevronRight className="h-4 w-4" /></Button></TableCell>
                   </TableRow>
                 ))}
               </TableBody>

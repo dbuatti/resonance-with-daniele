@@ -249,6 +249,7 @@ const SongVotingList: React.FC = () => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
               placeholder="Search the ballot..."
+              aria-label="Search the ballot"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-9 h-10 rounded-lg text-sm font-medium border-border/70 bg-muted/40 focus-visible:bg-card transition-colors"

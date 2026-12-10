@@ -174,6 +174,7 @@ const MarketingChecklist: React.FC<MarketingChecklistProps> = ({ eventId, eventD
                                   <Button 
                                     variant="ghost" 
                                     size="icon" 
+                                    aria-label="Open Facebook group"
                                     className="h-7 w-7 text-primary hover:bg-primary/10"
                                     asChild
                                   >
@@ -190,6 +191,7 @@ const MarketingChecklist: React.FC<MarketingChecklistProps> = ({ eventId, eventD
                             <Button 
                               variant="ghost" 
                               size="icon" 
+                              aria-label="Send outreach email"
                               className="h-7 w-7 text-muted-foreground hover:text-primary"
                               onClick={(e) => {
                                 e.stopPropagation();
