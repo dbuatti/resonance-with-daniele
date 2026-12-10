@@ -8,7 +8,7 @@ Running log of every Resonance Pop-Up Choir session. Newest first.
 - **Date**: Sat 6 Feb 2027, 10am to 1pm AEDT
 - **Venue**: Armadale Baptist Church (Auditorium), availability confirmed by Kim Molineux on 9 Dec 2026, 2027 hire agreement filled, signed and sent to Kim 9 Dec 2026 (15:53, info@ thread), invoice pending
 - **Song**: TBC. Shortlist recommendation is the Over the Rainbow / What a Wonderful World medley, confirmation pending
-- **Tickets**: Published 9 Dec 2026, https://events.humanitix.com/resonance-choir-6-feb-2027, generic copy until song chosen. Facebook event https://www.facebook.com/events/29598919786436282 created 9 Dec
+- **Tickets**: Published 9 Dec 2026, https://events.humanitix.com/resonance-choir-6-feb-2027, generic copy until song chosen. Facebook event https://www.facebook.com/events/29598919786436282 created 9 Dec. Ticket restructure 9 Dec by Daniele: General Admission hidden for now with a future release date intended, Early Bird on sale, Duo packaged ticket uses Early Bird tickets, total capacity 90
 - **Status**: Published. Duo ticket added and FAQ song line fixed 9 Dec. Site admin event created 9 Dec, song and venue fields pending. Next gate is Kim's invoice, then song choice
 
 ## March 2027 - Song tbc
