@@ -204,7 +204,7 @@ const ResourceCard: React.FC<ResourceCardProps> = ({ resource, isAdmin, onEdit, 
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all" onClick={handleShare}>
+                  <Button variant="ghost" size="icon" aria-label={`Copy link to ${resource.title}`} className="h-10 w-10 rounded-xl text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all" onClick={handleShare}>
                     <Copy className="h-5 w-5" />
                   </Button>
                 </TooltipTrigger>
@@ -214,7 +214,7 @@ const ResourceCard: React.FC<ResourceCardProps> = ({ resource, isAdmin, onEdit, 
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
+                <Button variant="ghost" size="icon" aria-label={`Actions for ${resource.title}`} className="h-10 w-10 rounded-xl text-muted-foreground hover:text-foreground hover:bg-muted transition-all">
                   <MoreVertical className="h-5 w-5" />
                 </Button>
               </DropdownMenuTrigger>

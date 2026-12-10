@@ -446,7 +446,7 @@ const InstagramPostGenerator: React.FC<InstagramPostGeneratorProps> = (props) =>
     img.onerror = () => {
       if (!cancelled) setBgFailed(true);
     };
-    img.src = "/texture-bg.png";
+    img.src = "/texture-bg.jpg";
     return () => {
       cancelled = true;
     };

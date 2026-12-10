@@ -63,7 +63,6 @@ const Index: React.FC = () => {
                   "https://www.instagram.com/",
                   "https://danielebuatti.com"
                 ],
-                "priceRange": "$30",
                 "hasOfferCatalog": {
                   "@type": "OfferCatalog",
                   "name": "Choir Sessions",
@@ -71,8 +70,6 @@ const Index: React.FC = () => {
                     "@type": "Offer",
                     "name": "Monthly Pop-Up Choir Session",
                     "description": "Piano-led group singing session in Armadale, Melbourne",
-                    "price": "30.00",
-                    "priceCurrency": "AUD",
                     "availability": "https://schema.org/InStock"
                   }
                 }

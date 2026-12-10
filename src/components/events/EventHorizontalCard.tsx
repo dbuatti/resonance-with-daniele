@@ -99,7 +99,7 @@ const EventHorizontalCard: React.FC<EventHorizontalCardProps> = ({
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-primary hover:bg-primary/10" asChild>
+                  <Button variant="ghost" size="icon" aria-label={`Open ${event.title} in the admin workbench`} className="h-9 w-9 rounded-lg text-primary hover:bg-primary/10" asChild>
                     <Link to={`/admin/events/${event.id}`}>
                       <LayoutDashboard className="h-4 w-4" />
                     </Link>
@@ -113,7 +113,7 @@ const EventHorizontalCard: React.FC<EventHorizontalCardProps> = ({
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-primary hover:bg-primary/10" asChild>
+                    <Button variant="ghost" size="icon" aria-label={`Open AI chat for ${event.title}`} className="h-9 w-9 rounded-lg text-primary hover:bg-primary/10" asChild>
                       <a href={event.ai_chat_link} target="_blank" rel="noopener noreferrer">
                         <Music className="h-4 w-4" />
                       </a>
@@ -123,12 +123,12 @@ const EventHorizontalCard: React.FC<EventHorizontalCardProps> = ({
                 </Tooltip>
               </TooltipProvider>
             )}
-            <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg" onClick={() => onEdit(event)}>
+            <Button variant="ghost" size="icon" aria-label={`Edit ${event.title}`} className="h-9 w-9 rounded-lg" onClick={() => onEdit(event)}>
               <Edit className="h-4 w-4" />
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-9 w-9 rounded-lg text-destructive hover:bg-destructive/10">
+                <Button variant="ghost" size="icon" aria-label={`Delete ${event.title}`} className="h-9 w-9 rounded-lg text-destructive hover:bg-destructive/10">
                   <Trash2 className="h-4 w-4" />
                 </Button>
               </AlertDialogTrigger>

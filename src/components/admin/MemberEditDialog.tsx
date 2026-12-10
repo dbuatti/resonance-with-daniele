@@ -15,6 +15,7 @@ import VoiceTypeSelector from "@/components/profile/VoiceTypeSelector";
 import { supabase } from "@/integrations/supabase/client";
 import { showSuccess, showError } from "@/utils/toast";
 import { useQueryClient } from "@tanstack/react-query";
+import type { Profile as SharedProfile } from "@/integrations/supabase/auth";
 
 const profileSchema = z.object({
   first_name: z.string().min(1, "First name is required").optional().or(z.literal("")),
@@ -24,14 +25,10 @@ const profileSchema = z.object({
 
 type ProfileFormData = z.infer<typeof profileSchema>;
 
-interface Profile {
-  id: string;
-  first_name: string | null;
-  last_name: string | null;
-  email: string | null;
-  avatar_url: string | null;
-  voice_type: string[] | null;
-}
+type Profile = Pick<
+  SharedProfile,
+  "id" | "first_name" | "last_name" | "email" | "avatar_url" | "voice_type"
+>;
 
 interface MemberEditDialogProps {
   isOpen: boolean;

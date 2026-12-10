@@ -3,7 +3,6 @@
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { Button } from "@/components/ui/button";
 import { Play, Pause, Download, Loader2 } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 interface AudioPlayerCardProps {
   src: string;
@@ -50,14 +49,10 @@ const AudioPlayerCard: React.FC<AudioPlayerCardProps> = ({ src, onDownload, titl
     }
   }, []);
 
-  const handleSeek = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!audioRef.current || !isLoaded) return;
 
-    const rect = e.currentTarget.getBoundingClientRect();
-    const clickX = e.clientX - rect.left;
-    const percentage = clickX / rect.width;
-    const newTime = duration * percentage;
-    
+    const newTime = Number(e.target.value);
     audioRef.current.currentTime = newTime;
     setCurrentTime(newTime);
   };
@@ -83,8 +78,6 @@ const AudioPlayerCard: React.FC<AudioPlayerCardProps> = ({ src, onDownload, titl
     }
   }, [handleTimeUpdate, handleLoadedMetadata, handleEnded]);
 
-  const progressPercentage = duration > 0 ? (currentTime / duration) * 100 : 0;
-
   return (
     <div className="w-full">
       <audio ref={audioRef} src={src} preload="metadata" title={title} />
@@ -100,6 +93,7 @@ const AudioPlayerCard: React.FC<AudioPlayerCardProps> = ({ src, onDownload, titl
             className="h-12 w-12 rounded-full shadow-xl flex-shrink-0 transition-transform duration-150 hover:scale-[1.02]"
             onClick={togglePlayPause}
             disabled={!isLoaded}
+            aria-label={!isLoaded ? `Loading ${title}` : isPlaying ? `Pause ${title}` : `Play ${title}`}
           >
             {!isLoaded ? (
               <Loader2 className="h-5 w-5 animate-spin" />
@@ -112,24 +106,18 @@ const AudioPlayerCard: React.FC<AudioPlayerCardProps> = ({ src, onDownload, titl
 
           {/* Progress Bar and Time */}
           <div className="flex-1 min-w-0 space-y-2">
-            {/* Progress Bar (Thicker, Primary Color) */}
-            <div
-              className="relative h-4 w-full bg-border rounded-full cursor-pointer group"
-              onClick={handleSeek}
-            >
-              <div
-                className="absolute top-0 left-0 h-full bg-primary rounded-full transition-all duration-100"
-                style={{ width: `${progressPercentage}%` }}
-              />
-              {/* Scrubber Handle */}
-              <div
-                className={cn(
-                  "absolute top-1/2 -translate-y-1/2 h-5 w-5 rounded-full bg-primary shadow-lg transition-all duration-100 border-2 border-white dark:border-gray-800",
-                  !isLoaded && "hidden"
-                )}
-                style={{ left: `calc(${progressPercentage}% - 10px)` }}
-              />
-            </div>
+            {/* Seek control: a real slider so it is keyboard and screen-reader operable */}
+            <input
+              type="range"
+              aria-label={`Seek through ${title}`}
+              min={0}
+              max={duration || 0}
+              step={0.1}
+              value={currentTime}
+              disabled={!isLoaded}
+              onChange={handleSeek}
+              className="w-full accent-primary cursor-pointer disabled:cursor-wait"
+            />
 
             {/* Time Display (Current / Total) */}
             <div className="flex justify-between text-sm font-mono">

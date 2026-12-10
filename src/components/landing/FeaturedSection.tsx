@@ -18,6 +18,8 @@ interface Event {
   humanitix_link?: string;
   ai_chat_link?: string;
   main_song?: string;
+  start_time?: string | null;
+  end_time?: string | null;
 }
 
 const experience = [
@@ -80,7 +82,7 @@ const FeaturedSection: React.FC = () => {
                   {featuredEvent.title}
                 </h2>
                 <p className="text-xl md:text-2xl font-semibold text-foreground/90">
-                  {format(new Date(featuredEvent.date), "EEEE, d MMMM yyyy")} · 10am–1pm · Armadale
+                  {format(new Date(featuredEvent.date), "EEEE, d MMMM yyyy")} · {featuredEvent.start_time || "10:00am"} to {featuredEvent.end_time || "1:00pm"} · {featuredEvent.location || "Armadale"}
                 </p>
               </div>
 
